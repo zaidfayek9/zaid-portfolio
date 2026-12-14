@@ -13,7 +13,7 @@
 <meta property="og:description" content="مطوّر ومصمم واجهات أمامية من مصر. ببني الفكرة من الأول لحد موقع شغال، واجهات عربي سريعة، الموبايل أولًا.">
 <meta property="og:image" content="https://zaidfayek9.github.io/zaid-portfolio/assets/og-image.jpg">
 <meta property="og:image:alt" content="زيد، مطوّر ومصمم واجهات أمامية من مصر">
-<meta name="twitter:card" content="summary_large_image>
+<meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.className += ' js';</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,13 +64,13 @@ header{position:absolute;top:0;inset-inline:0;z-index:50;padding:26px 0}
   transition:background .35s ease,color .35s ease}
 .btn:hover{background:#eef3ff;color:var(--blue)}
 .burger{display:none;background:none;border:0;color:#fff;cursor:pointer;width:48px;height:48px;font-size:26px}
-.mmenu{position:fixed;inset:0;background:rgba(6,7,11,.98);z-index:60;display:flex;flex-direction:column;padding:24px;
-  opacity:0;visibility:hidden;transform:translateY(-12px);
-  transition:opacity .4s ease,transform .4s var(--ease),visibility 0s linear .4s}
-.mmenu.open{opacity:1;visibility:visible;transform:none;transition:opacity .4s ease,transform .4s var(--ease)}
+.mmenu{position:fixed;inset:0;background:var(--bg);z-index:60;display:flex;flex-direction:column;padding:24px;
+  opacity:0;visibility:hidden;
+  transition:opacity .35s ease,visibility 0s linear .35s}
+.mmenu.open{opacity:1;visibility:visible;transition:none}
 .mmenu .top{display:flex;justify-content:space-between;align-items:center}
 .mmenu nav{display:flex;flex-direction:column;margin-top:48px}
-.mmenu nav a{font-family:"Readex Pro",sans-serif;font-size:34px;font-weight:700;padding:18px 4px;border-bottom:1px solid var(--line);
+.mmenu nav a{font-family:"Readex Pro",sans-serif;font-size:20px;font-weight:700;line-height:1.4;display:flex;align-items:center;min-height:56px;padding:0 4px;border-bottom:1px solid var(--line);
   opacity:0;transform:translateY(20px);transition:opacity .45s ease,transform .45s var(--ease)}
 .mmenu.open nav a{opacity:1;transform:none}
 .mmenu.open nav a:nth-child(1){transition-delay:.06s}.mmenu.open nav a:nth-child(2){transition-delay:.11s}
@@ -256,21 +256,123 @@ html.js .hero-photo.revealed .portrait-original{opacity:1}
   display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;padding:0 10px}
 .socials a.wide{padding:0 16px;gap:6px}
 
-/* ===== services: text-first cards ===== */
-.serv-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:56px}
-.serv{border-radius:20px;min-height:208px;padding:36px 38px;position:relative;overflow:hidden;
-  display:flex;flex-direction:column;justify-content:flex-end}
-.serv::before{content:"";position:absolute;top:0;inset-inline-start:38px;width:44px;height:4px;
+/* ===== services: three stacked cards, one mini site built in stages =====
+   Stage 1 empty boxes fly in and settle, stage 2 the words get written,
+   stage 3 the page colours in and its button works. CSS 3D only, no
+   libraries; only transform and opacity ever animate. The final state is
+   the default, so no-JS and reduced-motion visitors see the finished
+   scene; the scattered/writing starts exist only under html.js. */
+.serv-grid{display:flex;flex-direction:column;gap:18px;margin-top:56px}
+.serv{border-radius:24px;padding:46px 50px;position:relative;overflow:hidden;
+  display:grid;grid-template-columns:minmax(230px,.82fr) 1.18fr;align-items:center;gap:44px}
+.serv::before{content:"";position:absolute;top:0;inset-inline-start:50px;width:44px;height:4px;
   border-radius:0 0 4px 4px;background:var(--blue)}
-.serv h3{font-size:29px;line-height:1.45}
-.serv p{margin-top:10px;font-size:16.5px;line-height:1.8;max-width:420px}
+.serv-num{font-family:"Readex Pro",sans-serif;font-weight:700;font-size:15px;color:var(--blue);
+  display:block;margin-bottom:12px}
+.serv h3{font-size:33px;line-height:1.45}
+.serv p{margin-top:12px;font-size:17.5px;line-height:1.85;max-width:340px}
 .s-white{background:#f2f2f4;color:var(--ink)}
 .s-white p{color:#5c6169}
 .s-dark{background:#101219;color:#fff;border:1px solid var(--line)}
 .s-dark p{color:var(--grey2)}
 .s-blue{background:linear-gradient(135deg,#1e4bff 30%,#2f9bff);color:#fff}
 .s-blue::before{background:#fff}
+.s-blue .serv-num{color:#dbe9ff}
 .s-blue p{color:#e3eeff}
+
+/* the mini site: same geometry in all three cards */
+.scene{perspective:1000px;touch-action:pan-y;min-width:0}
+.mini{width:min(470px,100%);margin-inline:auto;border-radius:18px;padding:14px 16px 18px;
+  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;
+  transition:transform .65s var(--ease),opacity .6s ease;will-change:transform}
+.scene.tilting .mini{transition:transform .14s ease-out,opacity .6s ease}
+.mini-bar{display:flex;align-items:center;gap:6px;padding:2px 2px 13px}
+.mini-bar i{width:9px;height:9px;border-radius:50%;flex:none}
+.mini-url{flex:1;height:21px;border-radius:99px;display:flex;align-items:center;
+  padding:0 12px;font-size:11px;line-height:1;margin-inline-start:6px}
+.mini-body{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;transform-style:preserve-3d}
+.mini-text{display:flex;flex-direction:column;gap:10px;transform-style:preserve-3d;min-width:0}
+.piece{border-radius:11px;transform:translateZ(var(--z,0px));
+  transition:transform .95s var(--ease),opacity .55s ease;
+  transition-delay:calc(var(--i,0)*.13s)}
+.mini-title{min-height:62px;padding:9px 13px;font-family:"Readex Pro",sans-serif;
+  font-weight:700;font-size:19px;line-height:1.5}
+.mini-lines{min-height:58px;padding:9px 13px;font-size:13.5px;line-height:1.8}
+.mini-img{min-height:178px;overflow:hidden;position:relative}
+.mini-img svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mini-btn{width:122px;height:40px;border-radius:10px;display:inline-flex;align-items:center;
+  justify-content:center;font:inherit;font-size:14.5px;font-weight:700;line-height:1;
+  border:0;padding:0;position:relative}
+
+/* stage 1: empty wireframe boxes on the white card */
+.stage-1 .mini{background:#fff;border:1px solid #dde1ea;box-shadow:0 22px 44px rgba(11,12,16,.10)}
+.stage-1 .mini-bar i{border:1.5px solid #c3cad9}
+.stage-1 .mini-url{border:1.5px dashed #c3cad9}
+.stage-1 .piece{border:1.5px dashed #aebbd6;background:rgba(11,107,255,.045)}
+.stage-1 .mini-btn{border:1.5px dashed #aebbd6;background:rgba(11,107,255,.045)}
+html.js .stage-1:not(.play) .piece{opacity:0;
+  transform:translate3d(var(--fx,0px),var(--fy,0px),var(--fz,0px)) rotate(var(--fr,0deg))}
+
+/* stage 2: same boxes on the dark card, the words get written in */
+.stage-2 .mini{background:#171a24;border:1px solid rgba(255,255,255,.13);
+  box-shadow:0 22px 44px rgba(0,0,0,.45)}
+.stage-2 .mini-bar i{border:1.5px solid rgba(255,255,255,.35)}
+.stage-2 .mini-url{border:1.5px dashed rgba(255,255,255,.28)}
+.stage-2 .piece{border:1.5px dashed rgba(255,255,255,.30);background:rgba(255,255,255,.035)}
+.stage-2 .mini-title{color:#fff}
+.stage-2 .mini-lines{color:var(--grey2)}
+.stage-2 .mini-btn{border:1.5px dashed rgba(255,255,255,.30);background:rgba(255,255,255,.035)}
+.write{display:block;transition:opacity .55s ease,transform .55s var(--ease);
+  transition-delay:var(--wd,0s)}
+html.js .stage-2:not(.play) .write{opacity:0;transform:translateY(10px)}
+.caret{display:inline-block;width:2px;height:.95em;background:var(--blue2);border-radius:2px;
+  vertical-align:-.12em;margin-inline-start:3px;opacity:0}
+html.js .stage-2.play .caret{animation:caretBlink 1s step-end 1.5s 7 both}
+@keyframes caretBlink{0%,49%{opacity:1}50%,100%{opacity:0}}
+
+/* stage 3: the finished page on the blue card, button live */
+.stage-3 .mini{background:#fff;color:var(--ink);box-shadow:0 26px 54px rgba(3,24,80,.38)}
+.stage-3 .mini-bar i:nth-child(1){background:var(--blue)}
+.stage-3 .mini-bar i:nth-child(2){background:#8fc0ff}
+.stage-3 .mini-bar i:nth-child(3){background:#d5dae4}
+.stage-3 .mini-url{background:#eef1f7;color:#7a8191}
+.stage-3 .mini-title{color:var(--ink)}
+.stage-3 .mini-lines{color:#5c6169}
+.stage-3 .mini-btn{background:var(--blue);color:#fff;cursor:pointer;transition-delay:0s;
+  transition:transform .3s var(--ease),opacity .4s ease,background .3s ease}
+.stage-3 .mini-btn:hover{background:#0a5ae0;transform:translateZ(var(--z,0px)) translateY(-2px)}
+.stage-3 .mini-btn:active{transform:translateZ(var(--z,0px)) scale(.97)}
+.stage-3 .mini-btn::after{content:"";position:absolute;inset:0;border-radius:inherit;
+  border:2px solid var(--blue);opacity:0;pointer-events:none}
+html.js .stage-3.play .mini-btn::after{animation:btnRing 1.6s ease-out 1s 3}
+@keyframes btnRing{0%{opacity:.55;transform:scale(1)}100%{opacity:0;transform:scale(1.22)}}
+html.js .stage-3:not(.play) .mini{opacity:.3;
+  transform:rotateX(16deg) rotateY(-12deg) translateY(28px) scale(.95)}
+
+/* revealed by the mini button; visible by default without JS */
+.mini-cta{margin-top:20px;min-height:50px;display:flex;justify-content:center}
+.mini-cta a{display:inline-flex;align-items:center;gap:9px;background:#fff;color:var(--blue);
+  font-weight:700;font-size:16.5px;line-height:1;padding:15px 28px;border-radius:99px;
+  box-shadow:0 14px 30px rgba(3,24,80,.30);
+  transition:opacity .5s ease,transform .5s var(--ease)}
+.mini-cta a:hover{background:#eef3ff}
+html.js .mini-cta a{opacity:0;transform:translateY(14px) scale(.96);pointer-events:none}
+html.js .mini-cta.shown a{opacity:1;transform:none;pointer-events:auto}
+
+@media(max-width:900px){
+  .serv{grid-template-columns:1fr;gap:28px;padding:38px 32px}
+  .serv::before{inset-inline-start:32px}
+  .serv p{max-width:480px}
+}
+@media(prefers-reduced-motion:reduce){
+  .mini,.piece,.write,.mini-cta a,.stage-3 .mini-btn{transition:none}
+  html.js .stage-1:not(.play) .piece,
+  html.js .stage-2:not(.play) .write,
+  html.js .stage-3:not(.play) .mini{opacity:1;transform:none}
+  html.js .mini-cta a{opacity:1;transform:none;pointer-events:auto}
+  .caret{display:none}
+  html.js .stage-3.play .mini-btn::after{animation:none}
+}
 
 /* ===== process: four steps, line fills on scroll ===== */
 #process{background:var(--bg2);padding-bottom:110px}
@@ -397,8 +499,6 @@ html.js .strip-track{animation:none;will-change:transform}
   .contact-copy{padding-top:0}
 }
 @media(max-width:860px){
-  .serv-grid{grid-template-columns:1fr}
-  .serv{height:300px}
   .steps{grid-template-columns:1fr 1fr;gap:44px 20px}
   .steps-line{display:none}
 }
@@ -410,7 +510,7 @@ html.js .strip-track{animation:none;will-change:transform}
   .hero-card{display:flex;flex-direction:column;min-height:0}
   .hero-text{display:contents}
   .hero-role{order:1;padding:42px 28px 0;margin-bottom:14px}
-  .hero h1{order:2;padding:0 24px;font-size:34px;text-wrap:balance}
+  .hero h1{order:2;padding:0 24px;font-size:30px;text-wrap:balance}
   .hero-p{order:3;padding:0 28px;margin:18px 0 4px;font-size:18px}
   .hero-cta{order:4;padding:22px 28px 0;gap:10px;width:100%}
   .hero-cta .btn,.hero-cta .cv-link{flex:1 1 0;min-width:0;padding:0 8px;font-size:15px}
@@ -427,10 +527,18 @@ html.js .strip-track{animation:none;will-change:transform}
   .proj:hover .visual,.proj:focus-within .visual{border-radius:0 0 50% 50%/0 0 42px 42px}
   .panel{order:2;padding:26px 26px 30px}
   .panel h3{font-size:27px}
-  .about-text h2{font-size:38px}
-  .serv{min-height:0;padding:30px 26px}
-  .serv::before{inset-inline-start:26px}
+  .sec-title,.about-text h2,.contact-copy h2{font-size:26px}
+  .cover h3,.step h3{font-size:20px}
+  .serv{padding:32px 22px;gap:24px}
+  .serv::before{inset-inline-start:22px}
   .serv h3{font-size:25px}
+  .serv p{font-size:16.5px}
+  .mini{padding:12px 13px 15px}
+  .mini-body{gap:12px;grid-template-columns:1.08fr .92fr}
+  .mini-title{font-size:17.5px;min-height:58px;padding:8px 11px}
+  .mini-lines{font-size:13px;min-height:56px;padding:8px 11px}
+  .mini-img{min-height:166px}
+  .mini-btn{width:110px}
   .faq button{padding:0 20px;min-height:70px;gap:14px}
   .faq .q{font-size:18px}
   .faq .a p{padding:4px 20px 26px}
@@ -583,9 +691,8 @@ html.js .strip-track{animation:none;will-change:transform}
   <section id="about">
     <div class="wrap about-grid">
       <div class="about-text rv d1">
-        <h2>شخص واحد من أول سؤال لحد النشر</h2>
-        <p>من مصر، وبشتغل بالعربي RTL. كل مشروع بيتبني على مقاس الشاشة اللي هيتفتح عليها، مش نسخة مصغّرة من شاشة كبيرة.</p>
-        <p>وكل مرحلة بتعدي عليّا أنا: الفكرة والكلام والتصميم والتنفيذ.</p>
+        <h2>عني</h2>
+        <p>أنا من مصر، وبشتغل على المشروع بنفسي من أوله لآخره.</p>
       </div>
     </div>
   </section>
@@ -594,17 +701,83 @@ html.js .strip-track{animation:none;will-change:transform}
     <div class="wrap">
       <h2 class="sec-title rv d1">خدماتي</h2>
       <div class="serv-grid">
-        <article class="serv s-white rv">
-          <div><h3>فكرة واضحة قبل التنفيذ</h3><p>نحدد المشكلة والجمهور والهدف، ويطلع لك تصور واضح للموقع وصفحاته.</p></div>
+        <article class="serv s-white stage-1">
+          <div class="serv-copy">
+            <span class="serv-num" dir="ltr">01</span>
+            <h3>تصميم الواجهة</h3>
+            <p>نحدد الفكرة ونرسم مكان كل حاجة.</p>
+          </div>
+          <div class="scene" data-scene>
+            <div class="mini" aria-hidden="true">
+              <div class="mini-bar piece" style="--i:0;--fx:-70px;--fy:-48px;--fz:-170px;--fr:-7deg"><i></i><i></i><i></i><span class="mini-url"></span></div>
+              <div class="mini-body">
+                <div class="mini-text">
+                  <div class="piece mini-title" style="--i:1;--z:14px;--fx:95px;--fy:-34px;--fz:130px;--fr:6deg"></div>
+                  <div class="piece mini-lines" style="--i:2;--z:8px;--fx:-105px;--fy:42px;--fz:-100px;--fr:-5deg"></div>
+                  <div class="piece mini-btn" style="--i:4;--z:30px;--fx:-62px;--fy:84px;--fz:100px;--fr:-9deg"></div>
+                </div>
+                <div class="piece mini-img" style="--i:3;--z:22px;--fx:115px;--fy:64px;--fz:170px;--fr:8deg"></div>
+              </div>
+            </div>
+          </div>
         </article>
-        <article class="serv s-dark rv d1">
-          <div><h3>كتابة المحتوى</h3><p>عناوين ونصوص قصيرة تقول المفيد، من غير مبالغة ولا حشو.</p></div>
+        <article class="serv s-dark stage-2">
+          <div class="serv-copy">
+            <span class="serv-num" dir="ltr">02</span>
+            <h3>كتابة المحتوى</h3>
+            <p>كلام قصير يقول المفيد.</p>
+          </div>
+          <div class="scene" data-scene>
+            <div class="mini" aria-hidden="true">
+              <div class="mini-bar piece" style="--i:0"><i></i><i></i><i></i><span class="mini-url"></span></div>
+              <div class="mini-body">
+                <div class="mini-text">
+                  <div class="piece mini-title" style="--z:14px"><span class="write" style="--wd:.15s">عنوان يقول الفكرة</span></div>
+                  <div class="piece mini-lines" style="--z:8px">
+                    <span class="write" style="--wd:.6s">سطر يشرح بسرعة إيه اللي بيقدمه الموقع،</span>
+                    <span class="write" style="--wd:1.05s">وسطر تاني يكمّل المعنى.<span class="caret"></span></span>
+                  </div>
+                  <div class="piece mini-btn" style="--z:30px"></div>
+                </div>
+                <div class="piece mini-img" style="--z:22px"></div>
+              </div>
+            </div>
+          </div>
         </article>
-        <article class="serv s-blue rv">
-          <div><h3>تصميم يوصّل بسرعة</h3><p>شاشات واضحة وسهلة، الزائر يوصل للي عاوزه من غير ما يدوّر.</p></div>
-        </article>
-        <article class="serv s-white rv d1">
-          <div><h3>موقع شغال جاهز للنشر</h3><p>واجهة سريعة ومتجاوبة بـ<span dir="ltr">HTML · CSS · JavaScript · React · TypeScript</span>، تستلمها جاهزة تطلع للناس.</p></div>
+        <article class="serv s-blue stage-3">
+          <div class="serv-copy">
+            <span class="serv-num" dir="ltr">03</span>
+            <h3>تنفيذ الموقع</h3>
+            <p>موقع شغال على الموبايل والكمبيوتر.</p>
+          </div>
+          <div class="scene" data-scene>
+            <div class="mini">
+              <div class="mini-bar piece" style="--i:0" aria-hidden="true"><i></i><i></i><i></i><span class="mini-url" dir="ltr">your-site.com</span></div>
+              <div class="mini-body">
+                <div class="mini-text">
+                  <div class="piece mini-title" style="--z:14px" aria-hidden="true">عنوان يقول الفكرة</div>
+                  <div class="piece mini-lines" style="--z:8px" aria-hidden="true">سطر يشرح بسرعة إيه اللي بيقدمه الموقع،<br>وسطر تاني يكمّل المعنى.</div>
+                  <button type="button" class="piece mini-btn" id="miniBtn" style="--z:30px" aria-label="جرّب زرار الموقع الصغير">ابدأ دلوقتي</button>
+                </div>
+                <div class="piece mini-img" style="--z:22px" aria-hidden="true">
+                  <svg viewBox="0 0 200 180" preserveAspectRatio="xMidYMid slice" focusable="false">
+                    <defs>
+                      <linearGradient id="miniSky" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#bfe0ff"/><stop offset="1" stop-color="#e8f3ff"/>
+                      </linearGradient>
+                    </defs>
+                    <rect width="200" height="180" fill="url(#miniSky)"/>
+                    <circle cx="152" cy="42" r="17" fill="#ffd34d"/>
+                    <path d="M0 128 L58 74 L104 116 L142 84 L200 130 L200 180 L0 180 Z" fill="#2f7bff"/>
+                    <path d="M0 150 L70 106 L128 144 L168 118 L200 142 L200 180 L0 180 Z" fill="#0b4fa8"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <div class="mini-cta" id="miniCta" aria-live="polite">
+              <a href="#contact">عاوز واحد زيه؟ كلمني <span aria-hidden="true">←</span></a>
+            </div>
+          </div>
         </article>
       </div>
     </div>
@@ -619,22 +792,22 @@ html.js .strip-track{animation:none;will-change:transform}
         <div class="step">
           <span class="step-dot">01</span>
           <h3>نسمع ونحدد</h3>
-          <p>نفهم هدفك وجمهورك، ونثبّت المطلوب قبل أي شغل.</p>
+          <p>نفهم هدفك وجمهورك قبل أي شغل.</p>
         </div>
         <div class="step">
           <span class="step-dot">02</span>
           <h3>نرتّب الكلام</h3>
-          <p>الصفحات والعناوين تترتب الأول، عشان التصميم يخدم المعنى.</p>
+          <p>الصفحات والعناوين تترتب الأول.</p>
         </div>
         <div class="step">
           <span class="step-dot">03</span>
           <h3>نصمم ونجرّب</h3>
-          <p>تشوف الشكل وتراجع، ونعدّل على ملاحظاتك.</p>
+          <p>تشوف الشكل، ونعدّل على ملاحظاتك.</p>
         </div>
         <div class="step">
           <span class="step-dot">04</span>
           <h3>ننفذ وننشر</h3>
-          <p>أبني الواجهة وأسلّمك موقع شغال جاهز للنشر.</p>
+          <p>تستلم موقع شغال جاهز للنشر.</p>
         </div>
       </div>
     </div>
@@ -667,8 +840,8 @@ html.js .strip-track{animation:none;will-change:transform}
   <section id="contact">
     <div class="wrap contact-grid">
       <div class="contact-copy rv">
-        <h2>عندك مشروع أو فرصة شغل؟ كلمني</h2>
-        <p>مشروع جديد، إعادة تصميم، أو وظيفة واجهات أمامية — ابعت التفاصيل وأرد عليك بالخطوة اللي بعدها.</p>
+        <h2>كلمني</h2>
+        <p>مشروع أو وظيفة، ابعتلي التفاصيل.</p>
       </div>
       <div class="contact-card rv d1">
         <form id="cform" novalidate>
@@ -1190,6 +1363,62 @@ if(finePointer && !reduced){
   })();
 }
 
+// services scenes: each card plays once when it comes into view
+var servCards = document.querySelectorAll('.serv');
+if(reduced || !('IntersectionObserver' in window)){
+  servCards.forEach(function(card){ card.classList.add('play'); });
+} else {
+  var servIO = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.add('play'); servIO.unobserve(e.target); }
+    });
+  }, {threshold:.3});
+  servCards.forEach(function(card){ servIO.observe(card); });
+}
+
+// light 3D tilt with mouse or a sideways drag; touch-action:pan-y in the
+// CSS keeps vertical scrolling with the page, so the scene never traps it
+if(!reduced){
+  document.querySelectorAll('[data-scene]').forEach(function(scene){
+    function resetTilt(){
+      scene.classList.remove('tilting');
+      scene.style.setProperty('--rx', '0deg');
+      scene.style.setProperty('--ry', '0deg');
+    }
+    scene.addEventListener('pointermove', function(e){
+      var r = scene.getBoundingClientRect();
+      var px = (e.clientX - r.left) / r.width - .5;
+      var py = (e.clientY - r.top) / r.height - .5;
+      scene.classList.add('tilting');
+      scene.style.setProperty('--ry', (px * 11).toFixed(2) + 'deg');
+      scene.style.setProperty('--rx', (-py * 9).toFixed(2) + 'deg');
+    }, {passive:true});
+    scene.addEventListener('pointerleave', resetTilt);
+    scene.addEventListener('pointerup', function(e){
+      if(e.pointerType !== 'mouse') resetTilt();
+    });
+    scene.addEventListener('pointercancel', resetTilt);
+  });
+}
+
+// the mini site's button reveals the way to contact; without JS the link
+// is already visible, so only hide it from the keyboard until revealed
+var miniBtn = document.getElementById('miniBtn');
+var miniCta = document.getElementById('miniCta');
+if(miniBtn && miniCta){
+  var miniCtaLink = miniCta.querySelector('a');
+  if(!reduced){
+    miniCtaLink.tabIndex = -1;
+    miniCtaLink.setAttribute('aria-hidden', 'true');
+  } else {
+    miniCta.classList.add('shown');
+  }
+  miniBtn.addEventListener('click', function(){
+    miniCta.classList.add('shown');
+    miniCtaLink.tabIndex = 0;
+    miniCtaLink.removeAttribute('aria-hidden');
+  });
+}
 
 </script>
 </body>
