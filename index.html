@@ -262,13 +262,14 @@ html.js .hero-photo.revealed .portrait-original{opacity:1}
    libraries; only transform and opacity ever animate. The final state is
    the default, so no-JS and reduced-motion visitors see the finished
    scene; the scattered/writing starts exist only under html.js. */
-.serv-grid{display:flex;flex-direction:column;gap:18px;margin-top:56px}
+.serv-grid{display:grid;grid-auto-rows:1fr;gap:18px;margin-top:56px}
 .serv{border-radius:24px;padding:46px 50px;position:relative;overflow:hidden;
-  display:grid;grid-template-columns:minmax(230px,.82fr) 1.18fr;align-items:center;gap:44px}
+  display:grid;grid-template-columns:minmax(230px,340px) minmax(0,470px);
+  justify-content:center;align-items:center;gap:40px}
 .serv::before{content:"";position:absolute;top:0;inset-inline-start:50px;width:44px;height:4px;
   border-radius:0 0 4px 4px;background:var(--blue)}
 .serv-num{font-family:"Readex Pro",sans-serif;font-weight:700;font-size:15px;color:var(--blue);
-  display:block;margin-bottom:12px}
+  display:block;margin-bottom:12px;direction:rtl;text-align:start}
 .serv h3{font-size:33px;line-height:1.45}
 .serv p{margin-top:12px;font-size:17.5px;line-height:1.85;max-width:340px}
 .s-white{background:#f2f2f4;color:var(--ink)}
@@ -281,26 +282,33 @@ html.js .hero-photo.revealed .portrait-original{opacity:1}
 .s-blue p{color:#e3eeff}
 
 /* the mini site: same geometry in all three cards */
-.scene{perspective:1000px;touch-action:pan-y;min-width:0}
-.mini{width:min(470px,100%);margin-inline:auto;border-radius:18px;padding:14px 16px 18px;
-  transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transform-style:preserve-3d;
+.scene{perspective:1400px;touch-action:pan-y;min-width:0;--depth:1}
+.mini{width:min(470px,100%);margin-inline:auto;border-radius:20px;padding:18px 20px 20px;
+  transform:rotateX(var(--rx,2deg)) rotateY(var(--ry,-2.5deg));transform-style:preserve-3d;
   transition:transform .65s var(--ease),opacity .6s ease;will-change:transform}
 .scene.tilting .mini{transition:transform .14s ease-out,opacity .6s ease}
-.mini-bar{display:flex;align-items:center;gap:6px;padding:2px 2px 13px}
-.mini-bar i{width:9px;height:9px;border-radius:50%;flex:none}
-.mini-url{flex:1;height:21px;border-radius:99px;display:flex;align-items:center;
-  padding:0 12px;font-size:11px;line-height:1;margin-inline-start:6px}
-.mini-body{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;transform-style:preserve-3d}
-.mini-text{display:flex;flex-direction:column;gap:10px;transform-style:preserve-3d;min-width:0}
-.piece{border-radius:11px;transform:translateZ(var(--z,0px));
-  transition:transform .95s var(--ease),opacity .55s ease;
-  transition-delay:calc(var(--i,0)*.13s)}
-.mini-title{min-height:62px;padding:9px 13px;font-family:"Readex Pro",sans-serif;
+/* once the entrance settles, scroll-linked tilt answers quickly */
+.scene.settled .mini{transition:transform .12s ease-out,opacity .6s ease}
+.mini-bar{display:flex;align-items:center;gap:7px;padding:10px 12px;margin-bottom:18px}
+.mini-bar i{width:10px;height:10px;border-radius:50%;flex:none}
+.mini-url{flex:1;height:24px;border-radius:99px;display:flex;align-items:center;
+  padding:0 12px;font-size:11px;line-height:1;margin-inline-start:8px}
+.mini-body{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:stretch;transform-style:preserve-3d}
+.mini-text{display:flex;flex-direction:column;justify-content:space-between;gap:14px;transform-style:preserve-3d;min-width:0}
+.piece{border-radius:11px;transform:translateZ(calc(var(--z,0px)*var(--depth,1)));
+  transition:transform .85s var(--ease),opacity .5s ease;
+  transition-delay:calc(var(--i,0)*.2s)}
+.mini-bar{--z:0px}
+/* separated layers read through their shadows, even standing still */
+.stage-1 .piece:not(.mini-bar){box-shadow:0 8px 16px rgba(11,12,16,.10)}
+.stage-2 .piece:not(.mini-bar){box-shadow:0 8px 18px rgba(0,0,0,.36)}
+.stage-3 .piece:not(.mini-bar){box-shadow:0 8px 16px rgba(3,24,80,.14)}
+.mini-title{min-height:64px;padding:11px 14px;font-family:"Readex Pro",sans-serif;
   font-weight:700;font-size:19px;line-height:1.5}
-.mini-lines{min-height:58px;padding:9px 13px;font-size:13.5px;line-height:1.8}
-.mini-img{min-height:178px;overflow:hidden;position:relative}
+.mini-lines{min-height:64px;padding:11px 14px;font-size:13.5px;line-height:1.8}
+.mini-img{min-height:198px;overflow:hidden;position:relative}
 .mini-img svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.mini-btn{width:122px;height:40px;border-radius:10px;display:inline-flex;align-items:center;
+.mini-btn{width:128px;height:42px;border-radius:10px;display:inline-flex;align-items:center;
   justify-content:center;font:inherit;font-size:14.5px;font-weight:700;line-height:1;
   border:0;padding:0;position:relative}
 
@@ -310,7 +318,7 @@ html.js .hero-photo.revealed .portrait-original{opacity:1}
 .stage-1 .mini-url{border:1.5px dashed #c3cad9}
 .stage-1 .piece{border:1.5px dashed #aebbd6;background:rgba(11,107,255,.045)}
 .stage-1 .mini-btn{border:1.5px dashed #aebbd6;background:rgba(11,107,255,.045)}
-html.js .stage-1:not(.play) .piece{opacity:0;
+html.js .stage-1:not(.play) .piece{opacity:.45;
   transform:translate3d(var(--fx,0px),var(--fy,0px),var(--fz,0px)) rotate(var(--fr,0deg))}
 
 /* stage 2: same boxes on the dark card, the words get written in */
@@ -327,7 +335,7 @@ html.js .stage-1:not(.play) .piece{opacity:0;
 html.js .stage-2:not(.play) .write{opacity:0;transform:translateY(10px)}
 .caret{display:inline-block;width:2px;height:.95em;background:var(--blue2);border-radius:2px;
   vertical-align:-.12em;margin-inline-start:3px;opacity:0}
-html.js .stage-2.play .caret{animation:caretBlink 1s step-end 1.5s 7 both}
+html.js .stage-2.play .caret{animation:caretBlink 1s step-end 1.65s 7 both}
 @keyframes caretBlink{0%,49%{opacity:1}50%,100%{opacity:0}}
 
 /* stage 3: the finished page on the blue card, button live */
@@ -335,19 +343,25 @@ html.js .stage-2.play .caret{animation:caretBlink 1s step-end 1.5s 7 both}
 .stage-3 .mini-bar i:nth-child(1){background:var(--blue)}
 .stage-3 .mini-bar i:nth-child(2){background:#8fc0ff}
 .stage-3 .mini-bar i:nth-child(3){background:#d5dae4}
-.stage-3 .mini-url{background:#eef1f7;color:#7a8191}
+.stage-3 .mini-bar{background:#f2f5fa}
+.stage-3 .mini-url{background:#fff;color:#7a8191}
 .stage-3 .mini-title{color:var(--ink)}
 .stage-3 .mini-lines{color:#5c6169}
 .stage-3 .mini-btn{background:var(--blue);color:#fff;cursor:pointer;transition-delay:0s;
   transition:transform .3s var(--ease),opacity .4s ease,background .3s ease}
-.stage-3 .mini-btn:hover{background:#0a5ae0;transform:translateZ(var(--z,0px)) translateY(-2px)}
-.stage-3 .mini-btn:active{transform:translateZ(var(--z,0px)) scale(.97)}
+.stage-3 .mini-btn:hover{background:#0a5ae0;transform:translateZ(calc(var(--z,0px)*var(--depth,1))) translateY(-2px)}
+.stage-3 .mini-btn:active{transform:translateZ(calc(var(--z,0px)*var(--depth,1))) scale(.97)}
 .stage-3 .mini-btn::after{content:"";position:absolute;inset:0;border-radius:inherit;
   border:2px solid var(--blue);opacity:0;pointer-events:none}
-html.js .stage-3.play .mini-btn::after{animation:btnRing 1.6s ease-out 1s 3}
+html.js .stage-3.play .mini-btn::after{animation:btnRing 1.6s ease-out 1.7s 3}
 @keyframes btnRing{0%{opacity:.55;transform:scale(1)}100%{opacity:0;transform:scale(1.22)}}
-html.js .stage-3:not(.play) .mini{opacity:.3;
-  transform:rotateX(16deg) rotateY(-12deg) translateY(28px) scale(.95)}
+html.js .serv:not(.play) .mini{opacity:.7;
+  transform:rotateX(var(--rx,2deg)) rotateY(var(--ry,-2.5deg)) translateY(20px) scale(.98)}
+html.js .stage-3:not(.play) .piece{opacity:.45}
+html.js .stage-3.play .piece{animation:stage3In .75s var(--ease) backwards;
+  animation-delay:calc(var(--i,0)*.22s)}
+@keyframes stage3In{from{opacity:.45;transform:translateY(16px) translateZ(calc(var(--z,0px)*var(--depth,1))) scale(.98)}
+  to{opacity:1;transform:translateZ(calc(var(--z,0px)*var(--depth,1)))}}
 
 /* revealed by the mini button; visible by default without JS */
 .mini-cta{margin-top:20px;min-height:50px;display:flex;justify-content:center}
@@ -360,6 +374,7 @@ html.js .mini-cta a{opacity:0;transform:translateY(14px) scale(.96);pointer-even
 html.js .mini-cta.shown a{opacity:1;transform:none;pointer-events:auto}
 
 @media(max-width:900px){
+  .scene{--depth:.5}
   .serv{grid-template-columns:1fr;gap:28px;padding:38px 32px}
   .serv::before{inset-inline-start:32px}
   .serv p{max-width:480px}
@@ -367,8 +382,10 @@ html.js .mini-cta.shown a{opacity:1;transform:none;pointer-events:auto}
 @media(prefers-reduced-motion:reduce){
   .mini,.piece,.write,.mini-cta a,.stage-3 .mini-btn{transition:none}
   html.js .stage-1:not(.play) .piece,
-  html.js .stage-2:not(.play) .write,
-  html.js .stage-3:not(.play) .mini{opacity:1;transform:none}
+  html.js .stage-3:not(.play) .piece{opacity:1;transform:translateZ(calc(var(--z,0px)*var(--depth,1)))}
+  html.js .stage-2:not(.play) .write{opacity:1;transform:none}
+  html.js .serv:not(.play) .mini{opacity:1;transform:rotateX(2deg) rotateY(-2.5deg)}
+  html.js .stage-3.play .piece{animation:none}
   html.js .mini-cta a{opacity:1;transform:none;pointer-events:auto}
   .caret{display:none}
   html.js .stage-3.play .mini-btn::after{animation:none}
@@ -533,12 +550,14 @@ html.js .strip-track{animation:none;will-change:transform}
   .serv::before{inset-inline-start:22px}
   .serv h3{font-size:25px}
   .serv p{font-size:16.5px}
-  .mini{padding:12px 13px 15px}
-  .mini-body{gap:12px;grid-template-columns:1.08fr .92fr}
-  .mini-title{font-size:17.5px;min-height:58px;padding:8px 11px}
-  .mini-lines{font-size:13px;min-height:56px;padding:8px 11px}
-  .mini-img{min-height:166px}
-  .mini-btn{width:110px}
+  .mini{padding:16px}
+  .mini-bar{padding:9px 11px;margin-bottom:16px}
+  .mini-body{gap:14px;grid-template-columns:1.08fr .92fr}
+  .mini-text{gap:12px}
+  .mini-title{font-size:17.5px;min-height:58px;padding:10px 12px}
+  .mini-lines{font-size:13px;min-height:58px;padding:10px 12px}
+  .mini-img{min-height:182px}
+  .mini-btn{width:128px}
   .faq button{padding:0 20px;min-height:70px;gap:14px}
   .faq .q{font-size:18px}
   .faq .a p{padding:4px 20px 26px}
@@ -709,14 +728,14 @@ html.js .strip-track{animation:none;will-change:transform}
           </div>
           <div class="scene" data-scene>
             <div class="mini" aria-hidden="true">
-              <div class="mini-bar piece" style="--i:0;--fx:-70px;--fy:-48px;--fz:-170px;--fr:-7deg"><i></i><i></i><i></i><span class="mini-url"></span></div>
+              <div class="mini-bar piece" style="--i:0;--fx:-28px;--fy:-18px;--fz:-30px;--fr:-2deg"><i></i><i></i><i></i><span class="mini-url"></span></div>
               <div class="mini-body">
                 <div class="mini-text">
-                  <div class="piece mini-title" style="--i:1;--z:14px;--fx:95px;--fy:-34px;--fz:130px;--fr:6deg"></div>
-                  <div class="piece mini-lines" style="--i:2;--z:8px;--fx:-105px;--fy:42px;--fz:-100px;--fr:-5deg"></div>
-                  <div class="piece mini-btn" style="--i:4;--z:30px;--fx:-62px;--fy:84px;--fz:100px;--fr:-9deg"></div>
+                  <div class="piece mini-title" style="--i:1;--z:12px;--fx:30px;--fy:-14px;--fz:36px;--fr:2deg"></div>
+                  <div class="piece mini-lines" style="--i:2;--z:6px;--fx:-32px;--fy:16px;--fz:-24px;--fr:-2deg"></div>
+                  <div class="piece mini-btn" style="--i:4;--z:18px;--fx:-20px;--fy:26px;--fz:42px;--fr:-3deg"></div>
                 </div>
-                <div class="piece mini-img" style="--i:3;--z:22px;--fx:115px;--fy:64px;--fz:170px;--fr:8deg"></div>
+                <div class="piece mini-img" style="--i:3;--z:12px;--fx:34px;--fy:20px;--fz:48px;--fr:2.5deg"></div>
               </div>
             </div>
           </div>
@@ -732,14 +751,13 @@ html.js .strip-track{animation:none;will-change:transform}
               <div class="mini-bar piece" style="--i:0"><i></i><i></i><i></i><span class="mini-url"></span></div>
               <div class="mini-body">
                 <div class="mini-text">
-                  <div class="piece mini-title" style="--z:14px"><span class="write" style="--wd:.15s">عنوان يقول الفكرة</span></div>
-                  <div class="piece mini-lines" style="--z:8px">
-                    <span class="write" style="--wd:.6s">سطر يشرح بسرعة إيه اللي بيقدمه الموقع،</span>
-                    <span class="write" style="--wd:1.05s">وسطر تاني يكمّل المعنى.<span class="caret"></span></span>
+                  <div class="piece mini-title" style="--z:12px"><span class="write" style="--wd:.15s">قهوتك على مزاجك</span></div>
+                  <div class="piece mini-lines" style="--z:6px">
+                    <span class="write" style="--wd:.65s">بنحمّصها طازة كل يوم.<span class="caret"></span></span>
                   </div>
-                  <div class="piece mini-btn" style="--z:30px"></div>
+                  <div class="piece mini-btn" style="--z:18px"><span class="write" style="--wd:1.15s">اطلب دلوقتي</span></div>
                 </div>
-                <div class="piece mini-img" style="--z:22px"></div>
+                <div class="piece mini-img" style="--z:12px"></div>
               </div>
             </div>
           </div>
@@ -755,11 +773,11 @@ html.js .strip-track{animation:none;will-change:transform}
               <div class="mini-bar piece" style="--i:0" aria-hidden="true"><i></i><i></i><i></i><span class="mini-url" dir="ltr">your-site.com</span></div>
               <div class="mini-body">
                 <div class="mini-text">
-                  <div class="piece mini-title" style="--z:14px" aria-hidden="true">عنوان يقول الفكرة</div>
-                  <div class="piece mini-lines" style="--z:8px" aria-hidden="true">سطر يشرح بسرعة إيه اللي بيقدمه الموقع،<br>وسطر تاني يكمّل المعنى.</div>
-                  <button type="button" class="piece mini-btn" id="miniBtn" style="--z:30px" aria-label="جرّب زرار الموقع الصغير">ابدأ دلوقتي</button>
+                  <div class="piece mini-title" style="--i:1;--z:12px" aria-hidden="true">قهوتك على مزاجك</div>
+                  <div class="piece mini-lines" style="--i:2;--z:6px" aria-hidden="true">بنحمّصها طازة كل يوم.</div>
+                  <button type="button" class="piece mini-btn" id="miniBtn" style="--i:4;--z:18px" aria-label="جرّب زرار الموقع الصغير">اطلب دلوقتي</button>
                 </div>
-                <div class="piece mini-img" style="--z:22px" aria-hidden="true">
+                <div class="piece mini-img" style="--i:3;--z:12px" aria-hidden="true">
                   <svg viewBox="0 0 200 180" preserveAspectRatio="xMidYMid slice" focusable="false">
                     <defs>
                       <linearGradient id="miniSky" x1="0" y1="0" x2="0" y2="1">
@@ -852,7 +870,6 @@ html.js .strip-track{animation:none;will-change:transform}
           <div class="field">
             <label for="fservice">محتاج إيه؟</label>
             <select id="fservice" name="service">
-              <option>فكرة واضحة قبل التنفيذ</option>
               <option>تصميم واجهة</option>
               <option>كتابة محتوى</option>
               <option>تنفيذ واجهة</option>
@@ -1363,42 +1380,91 @@ if(finePointer && !reduced){
   })();
 }
 
-// services scenes: each card plays once when it comes into view
-var servCards = document.querySelectorAll('.serv');
+// services scenes: each scene starts building once ~35% of the scene
+// itself is on screen, so cards 2 and 3 never finish before the visitor
+// reaches them. The resting tilt stays near-straight (rotateX 2 /
+// rotateY -2.5, scroll shifts it within 1-3deg) and every drag returns
+// to it; on mobile the scroll tilt is removed, the resting tilt is
+// halved and drag tilt is halved. Updated in rAF for visible scenes
+// only; touch-action:pan-y keeps vertical scrolling with the page.
+var scenes = Array.prototype.slice.call(document.querySelectorAll('[data-scene]'));
 if(reduced || !('IntersectionObserver' in window)){
-  servCards.forEach(function(card){ card.classList.add('play'); });
+  scenes.forEach(function(scene){
+    scene.closest('.serv').classList.add('play');
+    scene.classList.add('settled');
+  });
 } else {
-  var servIO = new IntersectionObserver(function(entries){
-    entries.forEach(function(e){
-      if(e.isIntersecting){ e.target.classList.add('play'); servIO.unobserve(e.target); }
+  var visibleScenes = new Set();
+  var tiltQueued = false;
+  function renderTilt(scene){
+    scene.style.setProperty('--rx', (scene._baseRx + scene._extraRx).toFixed(2) + 'deg');
+    scene.style.setProperty('--ry', (scene._baseRy + scene._extraRy).toFixed(2) + 'deg');
+  }
+  function updateScrollTilt(){
+    tiltQueued = false;
+    var vh = window.innerHeight;
+    visibleScenes.forEach(function(scene){
+      var r = scene.getBoundingClientRect();
+      var p = (vh / 2 - (r.top + r.height / 2)) / vh;
+      p = Math.max(-.5, Math.min(.5, p));
+      if(window.innerWidth <= 900){
+        scene._baseRx = 1; scene._baseRy = -1.5;
+      } else {
+        scene._baseRx = 2 - p * 2;
+        scene._baseRy = -2.5 + p;
+      }
+      renderTilt(scene);
     });
-  }, {threshold:.3});
-  servCards.forEach(function(card){ servIO.observe(card); });
-}
-
-// light 3D tilt with mouse or a sideways drag; touch-action:pan-y in the
-// CSS keeps vertical scrolling with the page, so the scene never traps it
-if(!reduced){
-  document.querySelectorAll('[data-scene]').forEach(function(scene){
-    function resetTilt(){
+  }
+  function queueTilt(){
+    if(!tiltQueued && visibleScenes.size){
+      tiltQueued = true;
+      requestAnimationFrame(updateScrollTilt);
+    }
+  }
+  var sceneIO = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      var scene = e.target;
+      if(e.isIntersecting){ visibleScenes.add(scene); }
+      else { visibleScenes.delete(scene); }
+      if(e.intersectionRatio >= .35 && !scene._played){
+        scene._played = true;
+        var card = scene.closest('.serv');
+        card.classList.add('play');
+        // stage 3's frame needs its entrance beat before tilt turns snappy
+        setTimeout(function(){ scene.classList.add('settled'); },
+          card.classList.contains('stage-3') ? 750 : 0);
+      }
+    });
+    queueTilt();
+  }, {threshold:[0, .35]});
+  scenes.forEach(function(scene){
+    scene._baseRx = 2; scene._baseRy = -2.5;
+    scene._extraRx = 0; scene._extraRy = 0;
+    sceneIO.observe(scene);
+    function resetExtra(){
       scene.classList.remove('tilting');
-      scene.style.setProperty('--rx', '0deg');
-      scene.style.setProperty('--ry', '0deg');
+      scene._extraRx = 0; scene._extraRy = 0;
+      renderTilt(scene);
     }
     scene.addEventListener('pointermove', function(e){
       var r = scene.getBoundingClientRect();
       var px = (e.clientX - r.left) / r.width - .5;
       var py = (e.clientY - r.top) / r.height - .5;
       scene.classList.add('tilting');
-      scene.style.setProperty('--ry', (px * 11).toFixed(2) + 'deg');
-      scene.style.setProperty('--rx', (-py * 9).toFixed(2) + 'deg');
+      var factor = (window.innerWidth <= 900 || e.pointerType !== 'mouse') ? .5 : 1;
+      scene._extraRy = px * 6 * factor;
+      scene._extraRx = -py * 4 * factor;
+      renderTilt(scene);
     }, {passive:true});
-    scene.addEventListener('pointerleave', resetTilt);
+    scene.addEventListener('pointerleave', resetExtra);
     scene.addEventListener('pointerup', function(e){
-      if(e.pointerType !== 'mouse') resetTilt();
+      if(e.pointerType !== 'mouse') resetExtra();
     });
-    scene.addEventListener('pointercancel', resetTilt);
+    scene.addEventListener('pointercancel', resetExtra);
   });
+  window.addEventListener('scroll', queueTilt, {passive:true});
+  window.addEventListener('resize', queueTilt);
 }
 
 // the mini site's button reveals the way to contact; without JS the link
