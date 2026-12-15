@@ -154,6 +154,23 @@ html.js .hero-photo.revealed .portrait-original{opacity:1}
 .hint{color:var(--grey);margin:var(--space-2) 0 0;font-size:16px}
 .files{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--space-4);margin-top:var(--space-5)}
 .file{position:relative;height:470px;perspective:1100px}
+.files{transition:margin-bottom .45s var(--ease)}
+/* an open file slides its cover down over the deck: reserve the room
+   so it never lands on the arrows or on the next section */
+body.deck-open .files{margin-bottom:300px}
+.deck-top{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.deck-nav{display:flex;align-items:center;gap:14px;min-height:44px;
+  opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s}
+body.deck-open .deck-nav{opacity:1;visibility:visible}
+.deck-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;color:#fff;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  transition:border-color .25s,background .25s,transform .2s}
+.deck-btn:hover{border-color:var(--blue);background:var(--blue)}
+.deck-btn:active{transform:scale(.94)}
+.deck-btn svg{width:18px;height:18px;display:block}
+html[dir="rtl"] .deck-btn svg{transform:scaleX(-1)}
+.deck-count{font-family:"Readex Pro",sans-serif;font-size:14px;letter-spacing:.1em;color:var(--grey);min-width:64px;text-align:center}
+@media(max-width:900px){.deck-nav{display:none}body.deck-open .files{margin-bottom:0}/* stacked cards: give the open one room so it does not cover the next */.file{transition:margin-bottom .45s var(--ease)}body.deck-open .file.open{margin-bottom:210px}}
 .file.open,.file:hover,.file:focus-within{z-index:5}
 .folder-back{position:absolute;inset:54px 4% 0;background:#14161f;border:1px solid var(--line);border-radius:18px}
 .sheet{position:absolute;top:66px;left:50%;width:74%;height:330px;margin-left:-37%;background:#f4f4f6;color:var(--ink);border-radius:12px;padding:22px 20px;box-shadow:0 18px 44px rgba(0,0,0,.5);transform-origin:50% 108%;transition:transform .65s var(--ease);pointer-events:none}
@@ -181,23 +198,12 @@ html.js .hero-photo.revealed .portrait-original{opacity:1}
 .file.open .sheet:nth-child(5),.file:focus-within .sheet:nth-child(5){transform:rotate(-5.5deg) translate(-17%,-38px)}
 .file.open .sheet:nth-child(6),.file:focus-within .sheet:nth-child(6){transform:rotate(-11deg) translate(-34%,-20px)}
 @media (hover:hover) and (pointer:fine){
-.file:hover .sheet{pointer-events:auto;z-index:7}
-.file:hover .sheet:nth-child(2){transform:rotate(11deg) translate(34%,-20px)}
-.file:hover .sheet:nth-child(3){transform:rotate(5.5deg) translate(17%,-38px)}
-.file:hover .sheet:nth-child(4){transform:rotate(0deg) translate(0,-46px)}
-.file:hover .sheet:nth-child(5){transform:rotate(-5.5deg) translate(-17%,-38px)}
-.file:hover .sheet:nth-child(6){transform:rotate(-11deg) translate(-34%,-20px)}
-.file:hover .cover{transform:translateY(62%) rotate(-5deg)}
-/* One file open at a time: hovering another file does not fan it
-   while a clicked file is open. */
-.files:has(.file.open) .file:not(.open):hover{z-index:auto}
-.files:has(.file.open) .file:not(.open):hover .sheet{pointer-events:none}
-.files:has(.file.open) .file:not(.open):hover .sheet:nth-child(2){transform:rotate(3deg) translateY(12px)}
-.files:has(.file.open) .file:not(.open):hover .sheet:nth-child(3){transform:rotate(1.6deg) translateY(8px)}
-.files:has(.file.open) .file:not(.open):hover .sheet:nth-child(4){transform:rotate(.5deg) translateY(5px)}
-.files:has(.file.open) .file:not(.open):hover .sheet:nth-child(5){transform:rotate(-.8deg) translateY(2px)}
-.files:has(.file.open) .file:not(.open):hover .sheet:nth-child(6){transform:rotate(-1.8deg)}
-.files:has(.file.open) .file:not(.open):hover .cover{transform:none}
+/* Hover only hints. The fan belongs to the file you clicked, and only
+   one file is open at a time, so moving the mouse or scrolling never
+   piles files on top of each other. */
+.file:hover .cover{transform:translateY(-6px)}
+.file.open:hover .cover{transform:translateY(62%) rotate(-5deg)}
+html[dir="ltr"] .file.open:hover .cover{transform:translateY(62%) rotate(5deg)}
 }
 .file.open .cover,.file:focus-within .cover{transform:translateY(62%) rotate(-5deg)}
 /* flipping between sheets by touch/drag: the active sheet comes
@@ -748,7 +754,14 @@ html[dir="ltr"] .scene{--ry:2.5deg}
   <section id="projects">
     <div class="wrap">
       <h2 class="sec-title rv d1" data-i18n="projTitle">شغل تقدر تفتحه وتجرّبه</h2>
-      <p class="hint" data-i18n="projHint">افتح الملف وقلّب ورقه.</p>
+      <div class="deck-top">
+        <p class="hint" data-i18n="projHint">افتح الملف وقلّب ورقه.</p>
+      <div class="deck-nav" id="deckNav">
+        <button type="button" class="deck-btn" id="deckPrev" data-i18n-aria="deckPrevAria" aria-label="الملف السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <span class="deck-count" id="deckCount" aria-hidden="true">01 / 04</span>
+        <button type="button" class="deck-btn" id="deckNext" data-i18n-aria="deckNextAria" aria-label="الملف التالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      </div>
 <div class="files">
 
 <article class="file f-atrak">
@@ -1043,6 +1056,7 @@ ar:{
  tabShot:'01 · لقطة', tabAbout:'02 · نبذة', tabFeat:'03 · الخصائص', tabTech:'04 · التقنيات', tabLinks:'05 · الروابط',
  linksP:'المعاينة الحية وكود المشروع على GitHub.', goBtn:'افتح المشروع ↗', ghBtn:'الكود على GitHub ↗',
  openFile:'افتح الملف', trial:'مشروع تجريبي',
+ deckPrevAria:'الملف السابق', deckNextAria:'الملف التالي',
  goAtrakAria:'افتح مشروع Atrak Yafooh ↗', ghAtrakAria:'كود Atrak Yafooh على GitHub ↗',
  goTsukiAria:'افتح مشروع Tsuki Mansoura ↗', ghTsukiAria:'كود Tsuki Mansoura على GitHub ↗',
  goTISETHORAria:'افتح مشروع TISETHOR ↗', ghTISETHORAria:'كود TISETHOR على GitHub ↗',
@@ -1108,6 +1122,7 @@ en:{
  tabShot:'01 · Screenshot', tabAbout:'02 · About', tabFeat:'03 · Features', tabTech:'04 · Tech', tabLinks:'05 · Links',
  linksP:'The live preview and the project code on GitHub.', goBtn:'Open project ↗', ghBtn:'Code on GitHub ↗',
  openFile:'Open file', trial:'Demo project',
+ deckPrevAria:'Previous file', deckNextAria:'Next file',
  goAtrakAria:'Open the Atrak Yafooh project ↗', ghAtrakAria:'Atrak Yafooh code on GitHub ↗',
  goTsukiAria:'Open the Tsuki Mansoura project ↗', ghTsukiAria:'Tsuki Mansoura code on GitHub ↗',
  goTISETHORAria:'Open the TISETHOR project ↗', ghTISETHORAria:'TISETHOR code on GitHub ↗',
@@ -1331,6 +1346,7 @@ if(file._resetSheets){file._resetSheets();}
 /* :focus-within fans the sheets too, so a tapped cover keeping focus
    would hold the file open after .open is removed — release it. */
 if(document.activeElement&&file.contains(document.activeElement)){document.activeElement.blur();}
+syncDeckNav();
 }
 function closeAll(except){
 files.forEach(function(file){if(file!==except&&file.classList.contains('open')){closeFile(file);}});
@@ -1341,6 +1357,7 @@ if(file.classList.contains('open')){return;}
 file.classList.add('open');
 file.querySelector('.cover').setAttribute('aria-expanded','true');
 if(file._syncSheets){file._syncSheets();}
+syncDeckNav();
 openTop=file.getBoundingClientRect().top;
 stopWatch();
 watchTimer=setInterval(function(){
@@ -1498,6 +1515,7 @@ setActive(0);
 });
 /* Tap / click anywhere outside the open file closes it. */
 document.addEventListener('pointerdown',function(event){
+if(event.target.closest&&event.target.closest('.deck-nav')){return;}
 files.forEach(function(file){
 if(file.classList.contains('open')&&!file.contains(event.target)){closeFile(file);}
 });
@@ -1529,6 +1547,31 @@ if(file.classList.contains('open')&&Math.abs(file.getBoundingClientRect().top-op
 document.addEventListener('scroll',checkScrollAway,{passive:true,capture:true});
 document.addEventListener('touchmove',checkScrollAway,{passive:true});
 document.addEventListener('wheel',checkScrollAway,{passive:true});
+/* Deck arrows: one file at a time, moved with an explicit control
+   instead of the mouse hover. */
+var deckPrev=document.getElementById('deckPrev'),
+    deckNext=document.getElementById('deckNext'),
+    deckCount=document.getElementById('deckCount');
+function openIndex(){
+for(var i=0;i<files.length;i++){if(files[i].classList.contains('open')){return i;}}
+return -1;
+}
+function syncDeckNav(){
+var i=openIndex();
+document.body.classList.toggle('deck-open',i>=0);
+if(i>=0&&deckCount){
+var pad=function(n){return (n<10?'0':'')+n;};
+deckCount.textContent=pad(i+1)+' / '+pad(files.length);
+}
+}
+function stepFile(delta){
+var i=openIndex();
+var next=i<0?0:(i+delta+files.length)%files.length;
+openFile(files[next]);
+syncDeckNav();
+}
+if(deckPrev){deckPrev.addEventListener('click',function(){stepFile(-1);});}
+if(deckNext){deckNext.addEventListener('click',function(){stepFile(1);});}
 /* Scrolling away so most of the open file leaves the screen closes it. */
 if('IntersectionObserver' in window){
 var watcher=new IntersectionObserver(function(entries){
