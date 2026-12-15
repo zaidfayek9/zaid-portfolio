@@ -40,7 +40,7 @@ document.documentElement.dir=l==='ar'?'rtl':'ltr';})();</script>
   --ease:cubic-bezier(.22,1,.36,1);
   /* spacing scale */
   --space-1:8px; --space-2:12px; --space-3:16px; --space-4:24px; --space-5:32px; --space-6:48px;
-  --sec-y:88px; --head-gap:40px;
+  --sec-y:52px; --head-gap:40px;
   /* type scale */
   --t-meta:13.5px; --t-sm:15.5px; --t-body:17px; --t-lead:19px;
 }
@@ -170,6 +170,20 @@ body.deck-open .deck-nav{opacity:1;visibility:visible}
 .deck-btn svg{width:18px;height:18px;display:block}
 html[dir="rtl"] .deck-btn svg{transform:scaleX(-1)}
 .deck-count{font-family:"Readex Pro",sans-serif;font-size:14px;letter-spacing:.1em;color:var(--grey);min-width:64px;text-align:center}
+/* page control for the sheets inside an opened file: one sheet upright
+   at a time, the arrows move between them. Sits in the file's tab row. */
+.sheet-nav{position:absolute;top:-34px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;
+  opacity:0;visibility:hidden;transition:opacity .3s ease,visibility .3s;z-index:8}
+.file.open .sheet-nav,.file:focus-within .sheet-nav{opacity:1;visibility:visible}
+.sheet-btn{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:rgba(11,12,16,.6);
+  color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;
+  transition:background .22s,border-color .22s,transform .18s,opacity .22s}
+.sheet-btn:hover:not(:disabled){background:var(--blue);border-color:var(--blue)}
+.sheet-btn:active:not(:disabled){transform:scale(.92)}
+.sheet-btn:disabled{opacity:.32;cursor:default}
+.sheet-btn svg{width:14px;height:14px;display:block}
+html[dir="rtl"] .sheet-btn svg{transform:scaleX(-1)}
+.sheet-count{font-family:"Readex Pro",sans-serif;font-size:12px;letter-spacing:.09em;color:var(--grey);min-width:46px;text-align:center}
 @media(max-width:900px){.deck-nav{display:none}body.deck-open .files{margin-bottom:0}/* stacked cards: give the open one room so it does not cover the next */.file{transition:margin-bottom .45s var(--ease)}body.deck-open .file.open{margin-bottom:210px}}
 .file.open,.file:hover,.file:focus-within{z-index:5}
 .folder-back{position:absolute;inset:54px 4% 0;background:#14161f;border:1px solid var(--line);border-radius:18px}
@@ -459,7 +473,16 @@ html.js .mini-cta.shown a{opacity:1;transform:none;pointer-events:auto}
 .contact-card .contact-copy p{margin:14px auto 0;max-width:none}
 /* desktop: the band between About and Services was as wide as a full
    section break; tighten it without touching the mobile rhythm */
-@media(min-width:901px){#about{padding-bottom:56px}#services{padding-top:56px}}
+/* one vertical rhythm on desktop: every section boundary lands on the
+   same gap instead of the old mix of 176, 150 and 86 */
+@media(min-width:901px){
+  #projects{padding-top:18px;padding-bottom:52px}
+  #about{padding-top:52px;padding-bottom:52px}
+  #services{padding-top:52px;padding-bottom:52px}
+  #process{padding-top:52px;padding-bottom:52px}
+  #faq{padding-top:52px;padding-bottom:52px}
+  #contact{padding-top:52px;padding-bottom:66px}
+}
 .wa-btn svg,.composed .row .btn svg{width:21px;height:21px;flex:none}
 .contact-card{background:#17181c;border:1px solid #6e7684;border-radius:20px;padding:40px 38px 36px}
 .field{margin-bottom:18px}
@@ -765,7 +788,7 @@ html[dir="ltr"] .scene{--ry:2.5deg}
         <p class="hint" data-i18n="projHint">افتح الملف وقلّب ورقه.</p>
       <div class="deck-nav" id="deckNav">
         <button type="button" class="deck-btn" id="deckPrev" data-i18n-aria="deckPrevAria" aria-label="الملف السابق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <span class="deck-count" id="deckCount" aria-hidden="true">01 / 04</span>
+        <span class="deck-count" id="deckCount" dir="ltr" aria-hidden="true">01 / 04</span>
         <button type="button" class="deck-btn" id="deckNext" data-i18n-aria="deckNextAria" aria-label="الملف التالي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
       </div>
@@ -783,6 +806,11 @@ html[dir="ltr"] .scene{--ry:2.5deg}
 <p data-i18n="atrakCover">دار عطور عربية لمحبي العود والعنبر وورد الطائف.</p>
 <span class="open-hint"><span data-i18n="openFile">افتح الملف</span> <i aria-hidden="true">←</i></span>
 </button>
+<div class="sheet-nav">
+<button type="button" class="sheet-btn" data-sheet-dir="-1" data-i18n-aria="sheetPrevAria" aria-label="الورقة السابقة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<span class="sheet-count" dir="ltr" aria-hidden="true">01 / 05</span>
+<button type="button" class="sheet-btn" data-sheet-dir="1" data-i18n-aria="sheetNextAria" aria-label="الورقة التالية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
 </article>
 
 <article class="file f-tsuki">
@@ -797,6 +825,11 @@ html[dir="ltr"] .scene{--ry:2.5deg}
 <p data-i18n="tsukiCover">موقع مطعم سوشي على نيل المنصورة، بالعربية والإنجليزية.</p>
 <span class="open-hint"><span data-i18n="openFile">افتح الملف</span> <i aria-hidden="true">←</i></span>
 </button>
+<div class="sheet-nav">
+<button type="button" class="sheet-btn" data-sheet-dir="-1" data-i18n-aria="sheetPrevAria" aria-label="الورقة السابقة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<span class="sheet-count" dir="ltr" aria-hidden="true">01 / 05</span>
+<button type="button" class="sheet-btn" data-sheet-dir="1" data-i18n-aria="sheetNextAria" aria-label="الورقة التالية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
 </article>
 
 <article class="file f-tisethor">
@@ -811,6 +844,11 @@ html[dir="ltr"] .scene{--ry:2.5deg}
 <p data-i18n="tisethorCover">علامة مستحضرات تجميل بمتجر إلكتروني كامل التجربة.</p>
 <span class="open-hint"><span data-i18n="openFile">افتح الملف</span> <i aria-hidden="true">←</i></span>
 </button>
+<div class="sheet-nav">
+<button type="button" class="sheet-btn" data-sheet-dir="-1" data-i18n-aria="sheetPrevAria" aria-label="الورقة السابقة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<span class="sheet-count" dir="ltr" aria-hidden="true">01 / 05</span>
+<button type="button" class="sheet-btn" data-sheet-dir="1" data-i18n-aria="sheetNextAria" aria-label="الورقة التالية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
 </article>
 
 <article class="file f-cookie">
@@ -825,6 +863,11 @@ html[dir="ltr"] .scene{--ry:2.5deg}
 <p data-i18n="cookieCover">موقع مقهى حلويات عائلي في سكوتسديل بأريزونا.</p><span class="trial" data-i18n="trial">مشروع تجريبي</span>
 <span class="open-hint"><span data-i18n="openFile">افتح الملف</span> <i aria-hidden="true">←</i></span>
 </button>
+<div class="sheet-nav">
+<button type="button" class="sheet-btn" data-sheet-dir="-1" data-i18n-aria="sheetPrevAria" aria-label="الورقة السابقة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+<span class="sheet-count" dir="ltr" aria-hidden="true">01 / 05</span>
+<button type="button" class="sheet-btn" data-sheet-dir="1" data-i18n-aria="sheetNextAria" aria-label="الورقة التالية"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</div>
 </article>
 
 </div>
@@ -1063,7 +1106,7 @@ ar:{
  tabShot:'01 · لقطة', tabAbout:'02 · نبذة', tabFeat:'03 · الخصائص', tabTech:'04 · التقنيات', tabLinks:'05 · الروابط',
  linksP:'المعاينة الحية وكود المشروع على GitHub.', goBtn:'افتح المشروع ↗', ghBtn:'الكود على GitHub ↗',
  openFile:'افتح الملف', trial:'مشروع تجريبي',
- deckPrevAria:'الملف السابق', deckNextAria:'الملف التالي',
+ deckPrevAria:'الملف السابق', deckNextAria:'الملف التالي', sheetPrevAria:'الورقة السابقة', sheetNextAria:'الورقة التالية',
  goAtrakAria:'افتح مشروع Atrak Yafooh ↗', ghAtrakAria:'كود Atrak Yafooh على GitHub ↗',
  goTsukiAria:'افتح مشروع Tsuki Mansoura ↗', ghTsukiAria:'كود Tsuki Mansoura على GitHub ↗',
  goTISETHORAria:'افتح مشروع TISETHOR ↗', ghTISETHORAria:'كود TISETHOR على GitHub ↗',
@@ -1129,7 +1172,7 @@ en:{
  tabShot:'01 · Screenshot', tabAbout:'02 · About', tabFeat:'03 · Features', tabTech:'04 · Tech', tabLinks:'05 · Links',
  linksP:'The live preview and the project code on GitHub.', goBtn:'Open project ↗', ghBtn:'Code on GitHub ↗',
  openFile:'Open file', trial:'Demo project',
- deckPrevAria:'Previous file', deckNextAria:'Next file',
+ deckPrevAria:'Previous file', deckNextAria:'Next file', sheetPrevAria:'Previous page', sheetNextAria:'Next page',
  goAtrakAria:'Open the Atrak Yafooh project ↗', ghAtrakAria:'Atrak Yafooh code on GitHub ↗',
  goTsukiAria:'Open the Tsuki Mansoura project ↗', ghTsukiAria:'Tsuki Mansoura code on GitHub ↗',
  goTISETHORAria:'Open the TISETHOR project ↗', ghTISETHORAria:'TISETHOR code on GitHub ↗',
@@ -1394,12 +1437,34 @@ if(!on&&document.activeElement&&sheet.contains(document.activeElement)){
 document.activeElement.blur();
 }
 });
+syncSheetNav();
 }
 function flip(dir){setActive(activeIndex+dir);}
 file._syncSheets=function(){setActive(activeIndex);};
 file._resetSheets=function(){setActive(0);};
 file._flip=flip;
 file._flipTo=function(index){setActive(index<0?sheets.length-1:index);};
+/* page control for the sheets: the arrows move one sheet at a time and
+   the count follows. Scrolling the page over an open file no longer
+   flips anything. */
+var sheetNav=file.querySelector('.sheet-nav');
+var sheetCount=file.querySelector('.sheet-count');
+var sheetBtns=sheetNav?Array.prototype.slice.call(sheetNav.querySelectorAll('.sheet-btn')):[];
+function pad2(n){return (n<10?'0':'')+n;}
+function syncSheetNav(){
+if(sheetCount){sheetCount.textContent=pad2(activeIndex+1)+' / '+pad2(sheets.length);}
+sheetBtns.forEach(function(btn){
+var step=parseInt(btn.getAttribute('data-sheet-dir'),10);
+btn.disabled=step<0?activeIndex===0:activeIndex===sheets.length-1;
+});
+}
+sheetBtns.forEach(function(btn){
+btn.addEventListener('pointerdown',function(event){event.stopPropagation();});
+btn.addEventListener('click',function(event){
+event.preventDefault();event.stopPropagation();
+flip(parseInt(btn.getAttribute('data-sheet-dir'),10));
+});
+});
 cover.addEventListener('click',function(){
 if(file.classList.contains('open')){closeFile(file);}
 else{openFile(file);}
@@ -1481,39 +1546,6 @@ sheet.addEventListener('pointerup',endDrag);
 sheet.addEventListener('pointercancel',endDrag);
 });
 
-/* Mouse wheel / trackpad over the papers flips them. At the first or
-   last sheet the wheel is handed back to the page so nobody is trapped.
-   Over a hover-fanned (not yet opened) file, the first wheel pins it
-   open on the first sheet instead of skipping past it. */
-file.addEventListener('wheel',function(event){
-var sheet=event.target.closest?event.target.closest('.sheet'):null;
-if(!sheet){return;}
-var delta=Math.abs(event.deltaX)>Math.abs(event.deltaY)?event.deltaX:event.deltaY;
-if(event.deltaMode===1){delta*=16;}
-else if(event.deltaMode===2){delta*=window.innerHeight;}
-if(!delta){return;}
-var dir=delta>0?1:-1;
-var now=Date.now();
-if(!file.classList.contains('open')){
-if(dir<0){return;}
-event.preventDefault();
-openFile(file);
-wheelAcc=0;
-wheelCooldownUntil=now+520;
-return;
-}
-var canFlip=dir>0?activeIndex<sheets.length-1:activeIndex>0;
-if(!canFlip){wheelAcc=0;return;}
-event.preventDefault();
-if(now<wheelCooldownUntil){return;}
-if((wheelAcc>0)!==(delta>0)){wheelAcc=0;}
-wheelAcc+=delta;
-if(Math.abs(wheelAcc)>=36){
-wheelAcc=0;
-wheelCooldownUntil=now+520;
-flip(dir);
-}
-},{passive:false});
 
 /* Leaving for the project itself closes the file behind you. */
 var go=file.querySelector('.go');
