@@ -414,6 +414,28 @@ html.js .stage-3.play .piece{animation:stage3In .75s var(--ease) backwards;
 html.js .mini-cta a{opacity:0;transform:translateY(14px) scale(.96);pointer-events:none}
 html.js .mini-cta.shown a{opacity:1;transform:none;pointer-events:auto}
 
+/* the build follows the scroll position itself: one progress value per
+   card (--p, 0 to 1) is written by JS as the card travels up the screen,
+   so the pieces assemble step by step with the visitor's scrolling. */
+html.js .serv.scrollbuild{--p:0}
+html.js .serv.scrollbuild .mini,
+html.js .serv.scrollbuild .write,
+html.js .serv.scrollbuild .piece{transition:none}
+html.js .serv.scrollbuild .mini{opacity:calc(.7 + .3*var(--p));
+  transform:rotateX(var(--rx,2deg)) rotateY(var(--ry,-2.5deg))
+    translateY(calc(20px*(1 - var(--p)))) scale(calc(.98 + .02*var(--p)))}
+html.js .serv.scrollbuild.stage-1 .piece,
+html.js .serv.scrollbuild.stage-3 .piece{animation:none;
+  /* each piece has its own slice of the card's progress, so they land one
+     after another as the visitor scrolls instead of all at once */
+  --lp:clamp(0,(var(--p) - var(--i,0)*.06)*2.4,1);
+  opacity:calc(.2 + .8*var(--lp));
+  transform:translate3d(calc(var(--fx,0px)*2.6*(1 - var(--lp))),calc(var(--fy,0px)*2.6*(1 - var(--lp))),
+    calc(var(--z,0px)*var(--depth,1) + var(--fz,0px)*2*(1 - var(--lp))))
+    rotate(calc(var(--fr,0deg)*3*(1 - var(--lp))))}
+html.js .serv.scrollbuild .caret{animation:none;opacity:calc((var(--p) - .8)*5)}
+html.js .serv.scrollbuild .mini-btn::after{animation:none}
+
 @media(max-width:900px){
   .scene{--depth:.5}
   .serv{grid-template-columns:1fr;gap:28px;padding:38px 32px}
@@ -1798,6 +1820,7 @@ if(reduced || !('IntersectionObserver' in window)){
   }
   function updateScrollTilt(){
     tiltQueued = false;
+    buildFromScroll();
     var vh = window.innerHeight;
     visibleScenes.forEach(function(scene){
       var r = scene.getBoundingClientRect();
@@ -1819,63 +1842,46 @@ if(reduced || !('IntersectionObserver' in window)){
       requestAnimationFrame(updateScrollTilt);
     }
   }
+  /* the build is scroll-driven, not timer-driven: each card's progress
+     is its own position on screen, so the three of them assemble one
+     after another as the visitor scrolls down and come apart again on
+     the way back up. */
+  var servs = Array.prototype.slice.call(document.querySelectorAll('.serv'));
+  var servWrites = servs.map(function(card){
+    return Array.prototype.slice.call(card.querySelectorAll('.write'));
+  });
+  if(!reduced){
+    servs.forEach(function(card){ card.classList.add('scrollbuild'); });
+  }
+  function buildFromScroll(){
+    var vh = window.innerHeight;
+    for(var c = 0; c < servs.length; c++){
+      var card = servs[c];
+      var r = card.getBoundingClientRect();
+      var from = vh * .94, to = vh * .42;
+      var p = (from - r.top) / (from - to);
+      p = p < 0 ? 0 : (p > 1 ? 1 : p);
+      card.style.setProperty('--p', p.toFixed(3));
+      var lines = servWrites[c];
+      for(var i = 0; i < lines.length; i++){
+        var start = .18 + i * .16;
+        var l = (p - start) / .30;
+        l = l < 0 ? 0 : (l > 1 ? 1 : l);
+        lines[i].style.opacity = l.toFixed(3);
+        lines[i].style.transform = 'translateY(' + ((1 - l) * 10).toFixed(1) + 'px)';
+      }
+    }
+  }
+  window._buildFromScroll = buildFromScroll;
+  buildFromScroll();
+
   var sceneIO = new IntersectionObserver(function(entries){
     entries.forEach(function(e){
       var scene = e.target;
       if(e.isIntersecting){ visibleScenes.add(scene); }
       else { visibleScenes.delete(scene); }
-      var card = scene.closest('.serv');
-      /* off screen: stop everything and rewind to the empty state, so
-         scrolling back to the section plays the build from the start */
-      if(!e.isIntersecting){
-        if(scene._loop){ clearInterval(scene._loop); scene._loop = null; }
-        if(scene._startTimer){ clearTimeout(scene._startTimer); scene._startTimer = null; }
-        /* rewind on every screen size, so the next visit plays the
-           build from the start */
-        if(!reduced){
-          card.classList.remove('play');
-          scene.classList.remove('settled');
-          scene._played = false;
-        }
-        scene._onScreen = false;
-        return;
-      }
-      scene._onScreen = true;
-      if(!scene._played){
-        scene._played = true;
-        /* a two second beat after the section reaches the screen, so the
-           build starts in front of the visitor instead of while they are
-           still scrolling into it. */
-        var wait = reduced ? 0 : 2000;
-        if(scene._startTimer){ clearTimeout(scene._startTimer); }
-        scene._startTimer = setTimeout(function(){
-          scene._startTimer = null;
-          if(!scene._onScreen){ return; }
-          card.classList.add('play');
-          setTimeout(function(){ scene.classList.add('settled'); },
-            card.classList.contains('stage-3') ? 750 : 0);
-        }, wait);
-      }
-      /* the build loops for as long as the card is on screen: it
-         assembles, holds, then starts over from the first stage. */
-      if(!reduced && !scene._loop){
-        scene._loop = setInterval(function(){
-          if(!scene._onScreen){ return; }
-          card.classList.remove('play');
-          scene.classList.remove('settled');
-          card.dataset.loops = (parseInt(card.dataset.loops || '0', 10) + 1);
-          /* hold the empty state for a beat so the pieces are visibly
-             gone before they fly back in; a synchronous reflow alone
-             does not restart the entrance animation */
-          setTimeout(function(){
-            if(!scene._onScreen){ return; }
-            card.classList.add('play');
-            setTimeout(function(){ scene.classList.add('settled'); },
-              card.classList.contains('stage-3') ? 750 : 0);
-          }, 900);
-        }, 8200);
-      }
-      startSpin();
+      scene._onScreen = e.isIntersecting;
+      if(e.isIntersecting){ startSpin(); }
     });
     queueTilt();
   }, {threshold:[0, .35]});
@@ -1905,6 +1911,7 @@ if(reduced || !('IntersectionObserver' in window)){
     scene.addEventListener('pointercancel', resetExtra);
   });
   window._queueTilt = queueTilt;
+  window.addEventListener('load', function(){ queueTilt(); });
   window.addEventListener('scroll', function(){ queueTilt(); startSpin(); }, {passive:true});
   window.addEventListener('resize', queueTilt);
 }
