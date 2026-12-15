@@ -421,9 +421,9 @@ html.js .serv.scrollbuild{--p:0}
 html.js .serv.scrollbuild .mini,
 html.js .serv.scrollbuild .write,
 html.js .serv.scrollbuild .piece{transition:none}
-html.js .serv.scrollbuild .mini{opacity:calc(.7 + .3*var(--p));
-  transform:rotateX(var(--rx,2deg)) rotateY(var(--ry,-2.5deg))
-    translateY(calc(20px*(1 - var(--p)))) scale(calc(.98 + .02*var(--p)))}
+/* JS writes the mini's 3D transform inline every frame (tilt from --rx/--ry,
+   depth and scale), so this rule only keeps the transition out of the way */
+html.js .serv.scrollbuild .mini{will-change:transform,opacity}
 /* the pieces themselves are moved by JS from the scroll progress, so the
    build works even in browsers that do not support clamp() in a custom
    property. JS writes inline opacity/transform on each piece. */
@@ -1309,13 +1309,22 @@ if(heroPhoto){
   var servData = servs.map(function(card){
     var scene = card.querySelector('.scene');
     var depth = scene ? (parseFloat(getComputedStyle(scene).getPropertyValue('--depth')) || 1) : 1;
-    var pieces = Array.prototype.slice.call(card.querySelectorAll('.piece')).map(function(el){
+    var pieces = Array.prototype.slice.call(card.querySelectorAll('.piece')).map(function(el, idx){
       var cs = getComputedStyle(el);
       var num = function(n){ var v = parseFloat(cs.getPropertyValue(n)); return isNaN(v) ? 0 : v; };
-      return { el: el, fx: num('--fx'), fy: num('--fy'), fz: num('--fz'), fr: num('--fr'), z: num('--z'), i: num('--i') };
+      var rawI = cs.getPropertyValue('--i').trim();
+      var fx = num('--fx'), fy = num('--fy'), fz = num('--fz'), fr = num('--fr');
+      if(!fx && !fy && !fz && !fr){
+        /* the second card's pieces carry no scatter of their own, so they get
+           a fixed one here and also come out of the depth */
+        var sgn = idx % 2 ? 1 : -1;
+        fx = sgn * (24 + idx * 7); fy = ((idx % 3) - 1) * 16;
+        fz = sgn * (28 + idx * 9); fr = sgn * (1.6 + idx * .35);
+      }
+      return { el: el, fx: fx, fy: fy, fz: fz, fr: fr, z: num('--z'), i: rawI === '' ? idx : num('--i') };
     });
     return {
-      card: card, depth: depth, pieces: pieces,
+      card: card, scene: scene, mini: card.querySelector('.mini'), depth: depth, pieces: pieces,
       writes: Array.prototype.slice.call(card.querySelectorAll('.write')),
       faded: card.classList.contains('stage-1') || card.classList.contains('stage-3'),
       p: 0, target: 0, auto: 0
@@ -1350,16 +1359,35 @@ if(heroPhoto){
   function paintCard(d){
     var p = d.p;
     d.card.style.setProperty('--p', p.toFixed(3));
-    if(d.faded){
-      for(var i = 0; i < d.pieces.length; i++){
-        var pc = d.pieces[i];
-        var lp = clamp01((p - pc.i * .06) * 2.4);
-        var k = 1 - lp;
-        pc.el.style.opacity = (.2 + .8 * lp).toFixed(3);
-        pc.el.style.transform = 'translate3d(' + (pc.fx * 2.6 * k).toFixed(1) + 'px,' +
-          (pc.fy * 2.6 * k).toFixed(1) + 'px,' + (pc.z * d.depth + pc.fz * 2 * k).toFixed(1) + 'px) rotate(' +
-          (pc.fr * 3 * k).toFixed(2) + 'deg)';
-      }
+    /* real 3D: the mini site sits back in the distance and tips away, then
+       comes forward and straightens as the card builds, and every piece
+       inside it flies in from behind the screen, turning on all three axes,
+       before it lands on its own depth layer. Perspective lives on .scene,
+       so translateZ here is true depth, not a scaled picture. */
+    if(d.scene){
+      /* a shorter camera at the start: the same depth reads much stronger
+         while the card is still far, and it eases back to the resting
+         1400px once the card has arrived */
+      d.scene.style.perspective = (1400 - 500 * (1 - p)).toFixed(0) + 'px';
+    }
+    if(d.mini){
+      var kk0 = 1 - p;
+      var rx = parseFloat((d.scene && d.scene.style.getPropertyValue('--rx')) || '') || 2;
+      var ry = parseFloat((d.scene && d.scene.style.getPropertyValue('--ry')) || '') || -2.5;
+      d.mini.style.opacity = (.55 + .45 * p).toFixed(3);
+      d.mini.style.transform = 'rotateX(' + (rx + 15 * kk0).toFixed(2) + 'deg) rotateY(' +
+        (ry - 12 * kk0).toFixed(2) + 'deg) translateZ(' + (-165 * kk0).toFixed(1) + 'px) translateY(' +
+        (24 * kk0).toFixed(1) + 'px) scale(' + (.94 + .06 * p).toFixed(3) + ')';
+    }
+    for(var i = 0; i < d.pieces.length; i++){
+      var pc = d.pieces[i];
+      var lp = clamp01((p - pc.i * .07) / .5);
+      var k = 1 - lp;
+      pc.el.style.opacity = (.3 + .7 * lp).toFixed(3);
+      pc.el.style.transform = 'translate3d(' + (pc.fx * 2.6 * k).toFixed(1) + 'px,' +
+        (pc.fy * 2.6 * k).toFixed(1) + 'px,' + (pc.z * d.depth - 300 * k).toFixed(1) + 'px) rotateX(' +
+        (pc.fr * 8 * k).toFixed(2) + 'deg) rotateY(' + (pc.fr * -11 * k).toFixed(2) + 'deg) rotateZ(' +
+        (pc.fr * 2 * k).toFixed(2) + 'deg) scale(' + (.82 + .18 * lp).toFixed(3) + ')';
     }
     for(var w = 0; w < d.writes.length; w++){
       var l = clamp01((p - (.18 + w * .16)) / .30);
@@ -1370,56 +1398,46 @@ if(heroPhoto){
 
   var lastFrame = 0;
   var secEl = document.getElementById('services');
-  function sectionBox(){
-    var vh = window.innerHeight || document.documentElement.clientHeight || 800;
-    if(!secEl){ return { vh: vh, top: vh, travel: vh }; }
-    var r = secEl.getBoundingClientRect();
-    /* the build is measured on the section, never on a single card: on a phone
-       one card is nearly a screen tall, so a per-card measurement reads 1 the
-       moment the card appears and the build is over before it is seen. This
-       runs from the section top entering the bottom of the screen until the
-       section bottom reaches the top, so every card builds while it is on
-       screen, and the three cards share that range equally. */
-    return { vh: vh, top: r.top, travel: Math.max(vh, r.height + vh) };
-  }
   var sp = 0, spTarget = 0, autoHold = 0;
   function tick(now){
     var dt = lastFrame ? Math.min(64, now - lastFrame) : 16;
     lastFrame = now;
     var wall = Date.now();
-    var box = sectionBox();
-    var vh = box.vh;
-    var inView = box.top < vh && (box.top + box.travel - vh) > 0;
-    if(inView && !secIn){ secIn = true; secEnterAt = wall; sawInputSinceIn = false; autoHold = 0; }
+    var vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    /* the build of each card is measured on its own mini scene, the thing
+       that actually assembles: it starts the moment that scene comes in from
+       the bottom of the screen and is finished by the time the scene has
+       risen to just under the middle. Measuring the whole card instead read 1
+       at once on a phone, because one card is taller than the screen. */
+    var secTop = 0, secH = 0;
+    if(secEl){ var sr = secEl.getBoundingClientRect(); secTop = sr.top; secH = sr.height; }
+    var inView = secTop < vh && (secTop + secH) > 0;
+    if(inView && !secIn){ secIn = true; secEnterAt = wall; sawInputSinceIn = false; }
     if(!inView){ secIn = false; }
-    spTarget = clamp01((vh - box.top) / box.travel);
     /* rescue only: if the section is on screen and no scroll or touch ever
        reached the page, build it on its own so it is never a dead card */
     var useAuto = secIn && !sawInputSinceIn && (wall - secEnterAt) > 1500;
-    if(useAuto){
-      if(sp < 1){
-        sp = Math.min(1, sp + dt / 3000);
-      } else {
-        autoHold += dt;
-        if(autoHold > 1600){ autoHold = 0; sp = 0; }
-      }
-    } else {
-      var diff = spTarget - sp;
-      if(Math.abs(diff) <= .002){ sp = spTarget; }
-      else { sp += diff * .18; }
-    }
     var n = servData.length || 1;
+    var diag = '';
     for(var i = 0; i < n; i++){
       var d = servData[i];
-      d.p = clamp01((sp - i / n) * n);
+      var r = (d.scene || d.card).getBoundingClientRect();
+      d.target = clamp01((vh * .92 - r.top) / (vh * .55));
+      if(useAuto){
+        if(d.p < 1){ d.p = Math.min(1, d.p + dt / 3000); }
+        else { d.auto += dt; if(d.auto > 1600){ d.auto = 0; d.p = 0; } }
+      } else {
+        var diff = d.target - d.p;
+        if(Math.abs(diff) <= .002){ d.p = d.target; }
+        else { d.p += diff * .18; }
+      }
       paintCard(d);
+      diag += 'card' + (i + 1) + ' p=' + d.p.toFixed(2) + ' top=' + Math.round(r.top) + (i < n - 1 ? '  ' : '');
     }
-    var diag = '';
-    for(var j = 0; j < n; j++){ diag += 'card' + (j + 1) + ' p=' + servData[j].p.toFixed(2) + (j < n - 1 ? '  ' : ''); }
-    document.body.setAttribute('data-build', (useAuto ? 'auto' : 'scroll') + ':sp=' + sp.toFixed(2) + ':p=' + servData[0].p.toFixed(2));
+    document.body.setAttribute('data-build', (useAuto ? 'auto' : 'scroll') + ':p1=' + servData[0].p.toFixed(2));
     if(buildDiag){
-      buildDiag.textContent = 'JS ok\nsp=' + sp.toFixed(2) + ' target=' + spTarget.toFixed(2) + ' mode=' + (useAuto ? 'auto' : 'scroll') +
-        '\n' + diag + '\nsecTop=' + Math.round(box.top) + ' vh=' + Math.round(vh) + ' travel=' + Math.round(box.travel) + ' y=' + Math.round(window.scrollY);
+      buildDiag.textContent = 'JS ok\n' + diag + '\nmode=' + (useAuto ? 'auto' : 'scroll') + ' vh=' + Math.round(vh) +
+        ' y=' + Math.round(window.scrollY);
     }
     requestAnimationFrame(tick);
   }
