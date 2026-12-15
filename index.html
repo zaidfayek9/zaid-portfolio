@@ -442,12 +442,15 @@ html.js .mini-cta.shown a{opacity:1;transform:none;pointer-events:auto}
 .faq .a>div{overflow:hidden}
 .faq .a p{padding:6px 28px 30px;color:var(--grey);font-size:var(--t-sm);line-height:1.85;max-width:66ch}
 
-/* ===== contact: copy beside the form ===== */
+/* ===== contact: heading inside the form card ===== */
 #contact{background:var(--bg2)}
-.contact-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:64px;align-items:start}
-.contact-copy{padding-top:26px}
+.contact-grid{display:grid;grid-template-columns:minmax(0,638px);justify-content:center;gap:0;align-items:start}
+.contact-copy{padding-top:0}
 .contact-copy h2{font-size:clamp(32px,3.4vw,47px);line-height:1.5}
 .contact-copy p{color:var(--grey);font-size:18px;line-height:1.85;margin:18px 0 0;max-width:420px}
+.contact-card .contact-copy{text-align:center;margin:0 0 26px}
+.contact-card .contact-copy h2{justify-content:center}
+.contact-card .contact-copy p{margin:14px auto 0;max-width:none}
 .wa-btn svg,.composed .row .btn svg{width:21px;height:21px;flex:none}
 .contact-card{background:#17181c;border:1px solid #6e7684;border-radius:20px;padding:40px 38px 36px}
 .field{margin-bottom:18px}
@@ -556,8 +559,6 @@ html[lang="en"] .sheet p,html[lang="en"] .sheet li{line-height:1.65}
 html[lang="en"] .faq .q{line-height:1.35}
 .arr{display:inline-block}
 html[dir="ltr"] .arr,html[dir="ltr"] .cover .open-hint i{transform:scaleX(-1)}
-/* LTR desktop only: the hero portrait must face the copy, as it does in Arabic */
-@media(min-width:901px){html[dir="ltr"] .portrait{transform:scaleX(-1)}}
 html[dir="ltr"] .nav-links a::after{transform-origin:left}
 html[dir="ltr"] .hero-photo::after{
   background:linear-gradient(to right,var(--card) 0%,rgba(233,233,235,.6) 10%,rgba(233,233,235,0) 34%),
@@ -962,11 +963,11 @@ html[dir="ltr"] .scene{--ry:2.5deg}
 
   <section id="contact">
     <div class="wrap contact-grid">
-      <div class="contact-copy rv">
-        <h2 class="sec-title" data-i18n="contactTitle">كلمني</h2>
-        <p data-i18n="contactP">مشروع أو وظيفة، ابعتلي التفاصيل.</p>
-      </div>
       <div class="contact-card rv d1">
+        <div class="contact-copy">
+          <h2 class="sec-title" data-i18n="contactTitle">كلمني</h2>
+          <p data-i18n="contactP">مشروع أو وظيفة، ابعتلي التفاصيل.</p>
+        </div>
         <form id="cform" novalidate>
           <div class="field">
             <label for="fname" data-i18n="fName">الاسم</label>
