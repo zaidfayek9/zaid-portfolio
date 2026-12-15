@@ -457,6 +457,9 @@ html.js .mini-cta.shown a{opacity:1;transform:none;pointer-events:auto}
 .contact-card .contact-copy{text-align:center;margin:0 0 26px}
 .contact-card .contact-copy h2{justify-content:center}
 .contact-card .contact-copy p{margin:14px auto 0;max-width:none}
+/* desktop: the band between About and Services was as wide as a full
+   section break; tighten it without touching the mobile rhythm */
+@media(min-width:901px){#about{padding-bottom:56px}#services{padding-top:56px}}
 .wa-btn svg,.composed .row .btn svg{width:21px;height:21px;flex:none}
 .contact-card{background:#17181c;border:1px solid #6e7684;border-radius:20px;padding:40px 38px 36px}
 .field{margin-bottom:18px}
