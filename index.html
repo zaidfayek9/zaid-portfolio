@@ -569,9 +569,13 @@ html[lang="en"] .faq .q{line-height:1.35}
 .arr{display:inline-block}
 html[dir="ltr"] .arr,html[dir="ltr"] .cover .open-hint i{transform:scaleX(-1)}
 html[dir="ltr"] .nav-links a::after{transform-origin:left}
-html[dir="ltr"] .hero-photo::after{
-  background:linear-gradient(to right,var(--card) 0%,rgba(233,233,235,.6) 10%,rgba(233,233,235,0) 34%),
-             linear-gradient(to bottom,rgba(233,233,235,.4) 0%,rgba(233,233,235,0) 18%)}
+/* the hero keeps the Arabic arrangement in both languages:
+   photo on the left, headline and buttons on the right. Grid lines are
+   direction-relative, so this only needs pinning for LTR; RTL already
+   lands the photo on the left. */
+html[dir="ltr"] .hero-card{grid-template-columns:.86fr 1.14fr}
+html[dir="ltr"] .hero-photo{grid-column:1;grid-row:1}
+html[dir="ltr"] .hero-text{grid-column:2;grid-row:1}
 html[dir="ltr"] .cover::before{border-radius:56px 0 0 56px/50% 0 0 50%}
 html[dir="ltr"] .file.open .cover,html[dir="ltr"] .file:focus-within .cover{transform:translateY(62%) rotate(5deg)}
 html[dir="ltr"] .stamp{transform:rotate(11deg)}
