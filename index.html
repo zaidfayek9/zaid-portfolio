@@ -1300,6 +1300,98 @@ applyLang(window.__initialLang === 'en' ? 'en' : 'ar');
 // the hold finishes pauses it, so the transition is never missed.
 var heroPhoto = document.querySelector('.hero-photo');
 if(heroPhoto){
+  /* the build is scroll-driven, not timer-driven: each card's progress
+     is its own position on screen, so the three of them assemble one
+     after another as the visitor scrolls down and come apart again on
+     the way back up. The value is smoothed so a fast flick still shows
+     the pieces travelling instead of snapping straight to the end. */
+  var servs = Array.prototype.slice.call(document.querySelectorAll('.serv'));
+  var servData = servs.map(function(card){
+    var scene = card.querySelector('.scene');
+    var depth = scene ? (parseFloat(getComputedStyle(scene).getPropertyValue('--depth')) || 1) : 1;
+    var pieces = Array.prototype.slice.call(card.querySelectorAll('.piece')).map(function(el){
+      var cs = getComputedStyle(el);
+      var num = function(n){ var v = parseFloat(cs.getPropertyValue(n)); return isNaN(v) ? 0 : v; };
+      return { el: el, fx: num('--fx'), fy: num('--fy'), fz: num('--fz'), fr: num('--fr'), z: num('--z'), i: num('--i') };
+    });
+    return {
+      card: card, depth: depth, pieces: pieces,
+      writes: Array.prototype.slice.call(card.querySelectorAll('.write')),
+      faded: card.classList.contains('stage-1') || card.classList.contains('stage-3'),
+      p: 0, target: 0
+    };
+  });
+  /* the build runs everywhere, including with Reduce Motion on: it only
+     follows the scroll position, so there is nothing autoplaying, and a
+     static half-built card would read as broken. */
+  servs.forEach(function(card){ card.classList.add('scrollbuild'); });
+  function clamp01(v){ return v < 0 ? 0 : (v > 1 ? 1 : v); }
+  function paintCard(d){
+    var p = d.p;
+    d.card.style.setProperty('--p', p.toFixed(3));
+    if(d.faded){
+      for(var i = 0; i < d.pieces.length; i++){
+        var pc = d.pieces[i];
+        var lp = clamp01((p - pc.i * .06) * 2.4);
+        var k = 1 - lp;
+        pc.el.style.opacity = (.2 + .8 * lp).toFixed(3);
+        pc.el.style.transform = 'translate3d(' + (pc.fx * 2.6 * k).toFixed(1) + 'px,' +
+          (pc.fy * 2.6 * k).toFixed(1) + 'px,' + (pc.z * d.depth + pc.fz * 2 * k).toFixed(1) + 'px) rotate(' +
+          (pc.fr * 3 * k).toFixed(2) + 'deg)';
+      }
+    }
+    for(var w = 0; w < d.writes.length; w++){
+      var l = clamp01((p - (.18 + w * .16)) / .30);
+      d.writes[w].style.opacity = l.toFixed(3);
+      d.writes[w].style.transform = 'translateY(' + ((1 - l) * 10).toFixed(1) + 'px)';
+    }
+  }
+  function measureBuild(){
+    var vh = window.innerHeight;
+    var moving = false;
+    for(var i = 0; i < servData.length; i++){
+      var d = servData[i];
+      var r = d.card.getBoundingClientRect();
+      /* 0 while the card is still below the fold, 1 once its top has
+         climbed to a tenth of the screen: the whole build then happens
+         over about a screen of scrolling */
+      d.target = clamp01((vh - r.top) / (vh * .90));
+      var diff = d.target - d.p;
+      if(reduced || Math.abs(diff) <= .0015){ d.p = d.target; }
+      else { d.p += diff * .09; moving = true; }
+      paintCard(d);
+    }
+    return moving;
+  }
+  var buildRAF = null;
+  function runBuild(){
+    if(buildRAF) return;
+    buildRAF = requestAnimationFrame(function step(){
+      buildRAF = null;
+      if(measureBuild()){ runBuild(); }
+    });
+  }
+  window._buildFromScroll = function(){
+    try { measureBuild(); runBuild(); }
+    catch(err){
+      /* if anything here fails on an engine we cannot test, show the
+         finished scene instead of a scattered, half-built one */
+      servs.forEach(function(card){
+        card.classList.remove('scrollbuild');
+        card.classList.add('play');
+      });
+    }
+  };
+  try { measureBuild(); }
+  catch(err){ servs.forEach(function(card){ card.classList.add('play'); }); }
+  /* plain scroll listeners, registered no matter what the motion
+     preference is, so the build always follows the scroll */
+  window.addEventListener('scroll', function(){ window._buildFromScroll(); }, {passive:true});
+  window.addEventListener('touchmove', function(){ window._buildFromScroll(); }, {passive:true});
+  window.addEventListener('touchend', function(){ window._buildFromScroll(); }, {passive:true});
+  window.addEventListener('resize', function(){ window._buildFromScroll(); });
+
+
   if(reduced || !('IntersectionObserver' in window)){
     heroPhoto.classList.add('revealed');
   } else {
@@ -1838,79 +1930,6 @@ if(reduced || !('IntersectionObserver' in window)){
       requestAnimationFrame(updateScrollTilt);
     }
   }
-  /* the build is scroll-driven, not timer-driven: each card's progress
-     is its own position on screen, so the three of them assemble one
-     after another as the visitor scrolls down and come apart again on
-     the way back up. The value is smoothed so a fast flick still shows
-     the pieces travelling instead of snapping straight to the end. */
-  var servs = Array.prototype.slice.call(document.querySelectorAll('.serv'));
-  var servData = servs.map(function(card){
-    var scene = card.querySelector('.scene');
-    var depth = scene ? (parseFloat(getComputedStyle(scene).getPropertyValue('--depth')) || 1) : 1;
-    var pieces = Array.prototype.slice.call(card.querySelectorAll('.piece')).map(function(el){
-      var cs = getComputedStyle(el);
-      var num = function(n){ var v = parseFloat(cs.getPropertyValue(n)); return isNaN(v) ? 0 : v; };
-      return { el: el, fx: num('--fx'), fy: num('--fy'), fz: num('--fz'), fr: num('--fr'), z: num('--z'), i: num('--i') };
-    });
-    return {
-      card: card, depth: depth, pieces: pieces,
-      writes: Array.prototype.slice.call(card.querySelectorAll('.write')),
-      faded: card.classList.contains('stage-1') || card.classList.contains('stage-3'),
-      p: 0, target: 0
-    };
-  });
-  if(!reduced){
-    servs.forEach(function(card){ card.classList.add('scrollbuild'); });
-  }
-  function clamp01(v){ return v < 0 ? 0 : (v > 1 ? 1 : v); }
-  function paintCard(d){
-    var p = d.p;
-    d.card.style.setProperty('--p', p.toFixed(3));
-    if(d.faded){
-      for(var i = 0; i < d.pieces.length; i++){
-        var pc = d.pieces[i];
-        var lp = clamp01((p - pc.i * .06) * 2.4);
-        var k = 1 - lp;
-        pc.el.style.opacity = (.2 + .8 * lp).toFixed(3);
-        pc.el.style.transform = 'translate3d(' + (pc.fx * 2.6 * k).toFixed(1) + 'px,' +
-          (pc.fy * 2.6 * k).toFixed(1) + 'px,' + (pc.z * d.depth + pc.fz * 2 * k).toFixed(1) + 'px) rotate(' +
-          (pc.fr * 3 * k).toFixed(2) + 'deg)';
-      }
-    }
-    for(var w = 0; w < d.writes.length; w++){
-      var l = clamp01((p - (.18 + w * .16)) / .30);
-      d.writes[w].style.opacity = l.toFixed(3);
-      d.writes[w].style.transform = 'translateY(' + ((1 - l) * 10).toFixed(1) + 'px)';
-    }
-  }
-  function measureBuild(){
-    var vh = window.innerHeight;
-    var moving = false;
-    for(var i = 0; i < servData.length; i++){
-      var d = servData[i];
-      var r = d.card.getBoundingClientRect();
-      /* 0 while the card is still below the fold, 1 once its top has
-         climbed to a tenth of the screen: the whole build then happens
-         over about a screen of scrolling */
-      d.target = clamp01((vh - r.top) / (vh * .90));
-      var diff = d.target - d.p;
-      if(Math.abs(diff) > .0015){ d.p += diff * .09; moving = true; }
-      else { d.p = d.target; }
-      paintCard(d);
-    }
-    return moving;
-  }
-  var buildRAF = null;
-  function runBuild(){
-    if(buildRAF) return;
-    buildRAF = requestAnimationFrame(function step(){
-      buildRAF = null;
-      if(measureBuild()){ runBuild(); }
-    });
-  }
-  window._buildFromScroll = function(){ measureBuild(); runBuild(); };
-  measureBuild();
-
   var sceneIO = new IntersectionObserver(function(entries){
     entries.forEach(function(e){
       var scene = e.target;
