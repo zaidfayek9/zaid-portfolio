@@ -1829,6 +1829,7 @@ if(reduced || !('IntersectionObserver' in window)){
          scrolling back to the section plays the build from the start */
       if(!e.isIntersecting){
         if(scene._loop){ clearInterval(scene._loop); scene._loop = null; }
+        if(scene._startTimer){ clearTimeout(scene._startTimer); scene._startTimer = null; }
         /* desktop only: rewind so the next visit plays from the start.
            On phones the build stays finished once it has played, which
            is how mobile behaved before. */
@@ -1843,9 +1844,18 @@ if(reduced || !('IntersectionObserver' in window)){
       scene._onScreen = true;
       if(!scene._played){
         scene._played = true;
-        card.classList.add('play');
-        setTimeout(function(){ scene.classList.add('settled'); },
-          card.classList.contains('stage-3') ? 750 : 0);
+        /* a two second beat after the section reaches the screen, so the
+           build starts in front of the visitor instead of while they are
+           still scrolling into it. Phones keep the immediate start. */
+        var wait = (!reduced && window.innerWidth > 900) ? 2000 : 0;
+        if(scene._startTimer){ clearTimeout(scene._startTimer); }
+        scene._startTimer = setTimeout(function(){
+          scene._startTimer = null;
+          if(!scene._onScreen){ return; }
+          card.classList.add('play');
+          setTimeout(function(){ scene.classList.add('settled'); },
+            card.classList.contains('stage-3') ? 750 : 0);
+        }, wait);
       }
       /* on desktop the build loops for as long as the card is on screen:
          it assembles, holds, then starts over from the first stage. */
