@@ -1830,10 +1830,9 @@ if(reduced || !('IntersectionObserver' in window)){
       if(!e.isIntersecting){
         if(scene._loop){ clearInterval(scene._loop); scene._loop = null; }
         if(scene._startTimer){ clearTimeout(scene._startTimer); scene._startTimer = null; }
-        /* desktop only: rewind so the next visit plays from the start.
-           On phones the build stays finished once it has played, which
-           is how mobile behaved before. */
-        if(!reduced && window.innerWidth > 900){
+        /* rewind on every screen size, so the next visit plays the
+           build from the start */
+        if(!reduced){
           card.classList.remove('play');
           scene.classList.remove('settled');
           scene._played = false;
@@ -1846,8 +1845,8 @@ if(reduced || !('IntersectionObserver' in window)){
         scene._played = true;
         /* a two second beat after the section reaches the screen, so the
            build starts in front of the visitor instead of while they are
-           still scrolling into it. Phones keep the immediate start. */
-        var wait = (!reduced && window.innerWidth > 900) ? 2000 : 0;
+           still scrolling into it. */
+        var wait = reduced ? 0 : 2000;
         if(scene._startTimer){ clearTimeout(scene._startTimer); }
         scene._startTimer = setTimeout(function(){
           scene._startTimer = null;
@@ -1857,9 +1856,9 @@ if(reduced || !('IntersectionObserver' in window)){
             card.classList.contains('stage-3') ? 750 : 0);
         }, wait);
       }
-      /* on desktop the build loops for as long as the card is on screen:
-         it assembles, holds, then starts over from the first stage. */
-      if(!reduced && window.innerWidth > 900 && !scene._loop){
+      /* the build loops for as long as the card is on screen: it
+         assembles, holds, then starts over from the first stage. */
+      if(!reduced && !scene._loop){
         scene._loop = setInterval(function(){
           if(!scene._onScreen){ return; }
           card.classList.remove('play');
