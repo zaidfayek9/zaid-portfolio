@@ -556,6 +556,8 @@ html[lang="en"] .sheet p,html[lang="en"] .sheet li{line-height:1.65}
 html[lang="en"] .faq .q{line-height:1.35}
 .arr{display:inline-block}
 html[dir="ltr"] .arr,html[dir="ltr"] .cover .open-hint i{transform:scaleX(-1)}
+/* LTR desktop only: the hero portrait must face the copy, as it does in Arabic */
+@media(min-width:901px){html[dir="ltr"] .portrait{transform:scaleX(-1)}}
 html[dir="ltr"] .nav-links a::after{transform-origin:left}
 html[dir="ltr"] .hero-photo::after{
   background:linear-gradient(to right,var(--card) 0%,rgba(233,233,235,.6) 10%,rgba(233,233,235,0) 34%),
