@@ -605,6 +605,11 @@ html[dir="ltr"] .scene{--ry:2.5deg}
 @media(max-width:760px){
   :root{--sec-y:52px;--head-gap:28px}
   section{padding:var(--sec-y) 0}
+  /* tighten only the two boundaries Zaid flagged: before About and before Services */
+  #projects{padding-bottom:32px}
+  #about{padding-top:32px;padding-bottom:32px}
+  #services{padding-top:32px}
+  .about-text p:last-child{margin-bottom:0}
   .serv-grid,.steps,.faq-list{margin-top:var(--head-gap)}
   .nav-links,.nav .btn{display:none}
   .burger{display:block}
